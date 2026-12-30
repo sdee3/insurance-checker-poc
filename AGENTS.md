@@ -15,7 +15,7 @@ Every reply uses ASD-STE100 Simplified Technical English (STE). This covers repl
 - `infra/` holds the Terraform stack and the AWS Emulator Dockerfile.
 - `frontend/` holds the React, Vite, and TypeScript dashboard.
 - `tests/` holds the Python unit tests.
-- `.agents/skills/` holds the `domain-modeling`, `unslop`, `file-pr`, and `pr` skills.
+- `.agents/skills/` holds the `domain-modeling`, `file-pr`, and `pr` skills.
 
 ## Setup
 
@@ -34,4 +34,4 @@ Every reply uses ASD-STE100 Simplified Technical English (STE). This covers repl
 - Do not count emulator results as IAM verification. Test IAM on a real AWS account.
 - Update `GLOSSARY.md` when a domain term changes.
 - Edit the `.mmd` files for diagram changes, then update `docs/diagrams/preview.html`.
-- Use the `pr` skill for PR bodies, the `file-pr` skill for PR creation, the `unslop` skill for long prose, and the `domain-modeling` skill for domain model changes.
+- Use the `pr` skill for PR bodies, the `file-pr` skill for PR creation, and the `domain-modeling` skill for domain model changes.
