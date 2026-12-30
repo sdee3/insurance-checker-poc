@@ -2,7 +2,7 @@
 
 PoC for an AI-assisted claims checker for Fairweather Insurance. The system reads a weather insurance claim, checks it against the policy and the weather record, and returns one decision with reasons and evidence.
 
-Status: documentation, synthetic fixtures, the OpenWeather weather adapter and mock server, and an AWS infrastructure skeleton. The Lambda handler is a placeholder.
+Status: documentation, synthetic fixtures, the OpenWeather weather adapter and mock server, an AWS infrastructure skeleton, and a React dashboard that runs the mock claim flow in the browser. The Lambda handler is a placeholder.
 
 All policy, claim, and weather data in `fixtures/` is synthetic. The weather values are not real records.
 
@@ -54,6 +54,24 @@ These outcomes use the synthetic fixture data in `fixtures/`. The rest of the fi
 | `weather/` | OpenWeather History API client and local mock server. |
 | `tests/` | Stdlib unit tests for the weather adapter and mock. |
 | `infra/` | Terraform for the AWS PoC, with a local emulator endpoint override. |
+| `frontend/` | React, Vite, and TypeScript demo dashboard with a mock API and rules engine. |
+
+## Frontend dashboard
+
+The dashboard in `frontend/` sends mock requests to a local in-browser API. It processes each claim with the decision rules and the fixture data. Use it to demo claim intake, decisions, evidence, draft emails, and analyst review.
+
+```bash
+cd frontend
+pnpm install
+pnpm dev
+```
+
+Open the local URL that Vite prints. Use **Process all 10 sample claims** to load the fixture regression set, then open **Claims & decisions** and **Analyst queue**. All 10 outcomes match `fixtures/expected-decisions.json`.
+
+- `POST /claims` creates a claim and runs the deterministic decision engine.
+- `POST /analyst/claims/{claimId}/review` approves a draft or appends an analyst override decision.
+- The request log shows each request and response body.
+- The mock API holds state in memory. A page reload clears all records.
 
 ## Start here
 
