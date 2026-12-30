@@ -1,0 +1,59 @@
+{
+  "_note": "Synthetic OpenWeather History API response shape for contract tests. Not a real record. Local times are Europe/Rome.",
+  "message": "",
+  "cod": "200",
+  "city_id": 3178229,
+  "calctime": 0.0875,
+  "cnt": 3,
+  "list": [
+    {
+      "main": {
+        "temp": 285.15,
+        "temp_min": 284.15,
+        "temp_max": 286.15,
+        "pressure": 1013,
+        "sea_level": 1015,
+        "grnd_level": 1013,
+        "humidity": 82
+      },
+      "wind": {"speed": 3.1, "deg": 130},
+      "clouds": {"all": 90},
+      "weather": [
+        {"id": 500, "main": "Rain", "description": "light rain", "icon": "10d"}
+      ],
+      "rain": {"1h": 0.5},
+      "dt": 1781438400
+    },
+    {
+      "main": {
+        "temp": 286.15,
+        "temp_min": 285.15,
+        "temp_max": 287.15,
+        "pressure": 1012,
+        "humidity": 78
+      },
+      "wind": {"speed": 2.6, "deg": 30},
+      "clouds": {"all": 20},
+      "weather": [
+        {"id": 801, "main": "Clouds", "description": "few clouds", "icon": "02d"}
+      ],
+      "dt": 1781442000
+    },
+    {
+      "main": {
+        "temp": 283.15,
+        "temp_min": 282.15,
+        "temp_max": 284.15,
+        "pressure": 1011,
+        "humidity": 93
+      },
+      "wind": {"speed": 2.6, "deg": 30},
+      "clouds": {"all": 90},
+      "weather": [
+        {"id": 701, "main": "Mist", "description": "mist", "icon": "50d"}
+      ],
+      "rain": {"3h": 2.69},
+      "dt": 1781445600
+    }
+  ]
+}
