@@ -135,7 +135,7 @@ The `policy-checks` Lambda runs before the weather call. It checks policy existe
 
 ### Step 4: Weather
 
-The `weather-fetch` Lambda gets historical observations for the station and event window from the configured weather provider. The PoC uses the synthetic fixture adapter by default. The production adapter calls the trusted weather API. The raw response is cached in S3 and kept as evidence. The Lambda checks station distance, hourly completeness, units, and source agreement, and computes the aggregate.
+The `weather-fetch` Lambda gets historical observations for the station and event window from the configured weather provider. The PoC uses the synthetic fixture adapter by default. The OpenWeather adapter calls the History API hourly city endpoint. A local mock serves the same API shape. See `docs/weather-provider.md`. The raw response is cached in S3 and kept as evidence. The Lambda checks station distance, hourly completeness, units, and source agreement, and computes the aggregate.
 
 ### Step 5: Trigger comparison and decision
 

@@ -76,24 +76,24 @@ variable "prompt_version" {
 }
 
 variable "weather_provider" {
-  description = "Weather adapter: fixture for synthetic fixture data, http for the trusted weather API."
+  description = "Weather adapter: fixture for synthetic fixture data, openweather for the OpenWeather History API, mock for the local OpenWeather mock, http for a generic HTTP adapter."
   type        = string
   default     = "fixture"
 
   validation {
-    condition     = contains(["fixture", "http"], var.weather_provider)
-    error_message = "weather_provider must be fixture or http."
+    condition     = contains(["fixture", "openweather", "mock", "http"], var.weather_provider)
+    error_message = "weather_provider must be fixture, openweather, mock, or http."
   }
 }
 
 variable "weather_api_base_url" {
-  description = "Base URL of the trusted historical weather API when weather_provider is http."
+  description = "Base URL for the weather API when weather_provider is openweather, mock, or http. Empty uses the adapter default."
   type        = string
-  default     = ""
+  default     = "https://history.openweathermap.org"
 }
 
 variable "weather_api_key_secret_arn" {
-  description = "Secrets Manager ARN for the weather API key, if the provider needs one."
+  description = "Secrets Manager ARN for the weather API key. Required for OpenWeather."
   type        = string
   default     = ""
 }

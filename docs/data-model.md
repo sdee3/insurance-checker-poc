@@ -182,6 +182,7 @@ The draft enters the analyst queue. The PoC does not send it to the claimant. An
 | `fixtures/policies.json` | Synthetic policies with coverage terms, venues, contacts, and weather stations. |
 | `fixtures/claims.json` | Raw claim submissions for the three samples and seven edge cases. |
 | `fixtures/weather.json` | Synthetic hourly observations for stations that the fixture claims reach. |
+| `fixtures/openweather-history-city.json` | Synthetic OpenWeather History API response sample for contract tests. |
 | `fixtures/expected-decisions.json` | Expected outcome and primary reason for each fixture claim, used as regression cases. |
 
 The fixture claim set reaches weather verification for five stations. Stations referenced by policies whose fixture claims fail earlier checks are not in `weather.json`. That is expected. A live provider returns data for every station.

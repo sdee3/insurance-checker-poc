@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | Synthetic weather differs from the trusted source | Fixture outcomes may not reflect real records. | Keep the provider adapter. Build the gold set from real historical observations. Label fixture results as synthetic. |
 | Station microclimate or distance | A station far from the venue may not represent conditions at the venue. | The policy names the station and maximum distance. A station outside the limit goes to an analyst. Confirm the station basis in policy wording. |
+| OpenWeather History API fields | The documented hourly response has `wind.speed` and `wind.deg`, not `wind.gust`. Some records return `rain.3h` instead of `rain.1h`. | Treat a missing gust or a 3-hour-only rain value as a data gap and refer to an analyst. Confirm the live response fields with the API key before the pilot. |
 | Policy wording ambiguity | Threshold, aggregation, or window may be unclear. | Encode terms per policy with a version. Legal review of the term mapping. Do not parse terms from claim text. |
 | Missing policy number and broker identity | Fallback match may link a claim to the wrong policy. | Require two signals or one strong identity signal. Ambiguous matches go to an analyst. Confirm broker mandates. |
 | Duplicate false positives | A resend with new facts could close as duplicate. | Close only when no new fact exists. Link related claims. Refer a repeat with new facts to an analyst when the original is paid. |
