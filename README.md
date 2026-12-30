@@ -2,68 +2,38 @@
 
 PoC for an AI-assisted claims checker for Fairweather Insurance. The system reads a weather insurance claim, checks it against the policy and the weather record, and returns one decision with reasons and evidence.
 
-Status: documentation, synthetic fixtures, the OpenWeather weather adapter and mock server, an AWS infrastructure stack, the Lambda service handlers, and a React dashboard connected to the local AWS Emulator.
+All data in `fixtures/` is synthetic. The weather values are not real records.
 
-All policy, claim, and weather data in `fixtures/` is synthetic. The weather values are not real records.
+## Starting points
 
-## The problem
+- `docs/product-brief.md` gives the scope and assumptions.
+- `docs/decision-model.md` gives the decision behavior.
+- `docs/architecture.md` and `docs/aws-architecture.md` give the system design.
+- `docs/risks-and-open-questions.md` lists the decisions Fairweather must make before the pilot.
+- `GLOSSARY.md` lists the domain terms.
 
-Fairweather sells parametric weather cover for outdoor events across Europe. Claims arrive through a web form, by email, and from brokers. Two analysts check each claim by hand against policy terms and weather records. Claims take days to decide. Customers resend claims to chase them. Mistakes happen in both directions.
+Run the tests without AWS:
 
-## The approach
+```bash
+python3 -m unittest discover -s tests -v
+python3 agent/test_handler.py
+```
 
-- SES receives claim email and stores the raw message in S3. API Gateway receives web form and broker submissions.
-- AWS Step Functions runs one workflow per claim and owns two branches. The first branch ends early on a policy eligibility failure. The second branch compares weather against the trigger.
-- An agent task on Amazon Bedrock AgentCore Runtime reads the claim text and returns structured facts with evidence quotes. The agent also maps facts to Coverage and Trigger records.
-- Deterministic Lambdas check policy terms, fetch historical weather from the trusted API, compare the observed value with the Threshold in code, and write the decision.
-- Every decision is an append-only record with reason codes, evidence, policy version, prompt version, and model ID.
-- Every decision produces a draft email for the analyst queue. The claimant does not receive a draft before an analyst approves it.
-- Duplicate submissions close as duplicates and link to the original claim. Intake is idempotent on the Message-ID and policy number.
-- Missing facts produce a request for information. Uncertain, conflicting, or high-value claims go to an analyst with the reasons listed.
-- The LLM sits behind one adapter with two real providers: Bedrock on AWS and OpenRouter for local and PoC checks with a dedicated key. Tests use a stub. The emulator has no model inference.
+## Run locally
 
-The AI boundary is a deliberate design choice. See `docs/adr/0001-deterministic-checks-ai-at-edges.md`.
+Local runs use the AWS Emulator at `https://127.0.0.1:9297`. See `docs/local-aws-emulator.md` for emulator start and setup.
 
-## The three sample claims
+1. Point the shell at the emulator. Use the export block in `docs/local-aws-emulator.md`.
+2. Apply Terraform. Terraform loads the policy records and fixtures into the emulator.
 
-| Sample claim | Expected outcome | Reason |
-| --- | --- | --- |
-| Garden wedding near Lake Como, 14 June 2026, €18,000 | Pay €18,000 | Rainfall of 18.6 mm in the 14:00–23:00 window is above the 15 mm trigger. |
-| Broker email, two-day festival outside Lyon, €45,000 wind cover, day 2 only, no policy number | Pay €45,000 | Broker, venue, and date identify one policy. Maximum gust of 67 km/h is above the 60 km/h trigger. |
-| €120,000 corporate beach offsite near Valencia, sent by the finance team | Refer to analyst | Claimed amount is above the €80,000 limit. Sender is in the policyholder domain but is not a listed contact. |
+```bash
+cd infra
+terraform init
+terraform validate
+terraform apply -var-file=terraform.tfvars.emulator.example
+```
 
-These outcomes use the synthetic fixture data in `fixtures/`. The rest of the fixture claims cover reject, request-information, duplicate, and analyst-referral paths.
-
-## Documents
-
-| Path | Purpose |
-| --- | --- |
-| `GLOSSARY.md` | Canonical terms for the domain. |
-| `docs/product-brief.md` | Client context, problem, users, scope, assumptions, pilot shape. |
-| `docs/decision-model.md` | Outcomes, rule order, reason codes, matching, weather checks, explanation rules. |
-| `docs/architecture.md` | Logical components, Step Functions flow, AI boundary, audit, security. |
-| `docs/aws-architecture.md` | AWS services, Step Functions states, data mapping, IAM, emulator constraints. |
-| `docs/data-model.md` | Entities, fields, enums, fixture format. |
-| `docs/evaluation.md` | Regression cases, metrics, acceptance gates, test levels. |
-| `docs/risks-and-open-questions.md` | Risks and questions for Fairweather. |
-| `docs/local-aws-emulator.md` | Local run guide for AWS Emulator and Terraform. |
-| `docs/weather-provider.md` | OpenWeather History API adapter, response mapping, and mock server. |
-| `docs/cost-estimates.md` | Monthly AWS and OpenWeather cost estimates for 20, 50, 100, and 1,000 claims. |
-| `docs/adr/0001-deterministic-checks-ai-at-edges.md` | Why the rules engine decides and the LLM extracts. |
-| `docs/diagrams/` | Mermaid diagrams for the system landscape, logical flow, and C4 context and containers. Open `docs/diagrams/preview.html`. |
-| `fixtures/` | Synthetic policies, claims, weather observations, OpenWeather response sample, expected decisions. |
-| `weather/` | OpenWeather History API client and local mock server. |
-| `tests/` | Stdlib unit tests for the rules engine, weather adapter, and mock. |
-| `infra/` | Terraform for the AWS PoC, with a local emulator endpoint override. |
-| `frontend/` | React, Vite, and TypeScript demo dashboard connected to the local AWS Emulator. |
-
-## Frontend dashboard
-
-The dashboard in `frontend/` sends requests to the local AWS Emulator API Gateway. Vite proxies `/api` to the emulator with the API host header. Step Functions runs the agent, policy, weather, trigger, and decision Tasks against the emulator resources.
-
-With the example Terraform file, `llm_provider = "stub"`. The `InvokeAgent` Task calls `stub_extract` and does not call a model. The emulator Lambda has no outbound network. For a real model call on the host, run `agent/run_local.py` with `LLM_PROVIDER=openrouter`. On AWS, set `agent_runtime_arn` to use the Bedrock AgentCore runtime, or set `llm_provider = "bedrock"`.
-
-Start the emulator first and apply Terraform as in `docs/local-aws-emulator.md`. Terraform loads the policy records and fixtures into the emulator.
+3. Start the dashboard.
 
 ```bash
 cd frontend
@@ -71,19 +41,36 @@ pnpm install
 pnpm dev
 ```
 
-Open the local URL that Vite prints. Use **Process all 10 sample claims** to run the fixture regression set, then open **Claims & decisions** and **Analyst queue**. All 10 outcomes match `fixtures/expected-decisions.json`.
+Open the local URL that Vite prints. Use **Process all 10 sample claims** to run the fixture regression set.
 
-- `POST /claims` writes the claim, stores the source document, and starts one Step Functions execution.
-- `GET /claims/{claimId}` returns the claim, decisions, and drafts.
-- `GET /analyst/queue` lists claims with status `awaiting_analyst_review`.
-- `POST /analyst/claims/{claimId}/review` approves a draft or appends an analyst override decision.
-- The request log shows each API Gateway request and response body.
-- The dashboard keeps the claim list in browser memory. A page reload clears the page, not the emulator data. Restart the Vite dev server after a change to `vite.config.ts`.
+The emulator Lambda has no outbound network. The example file sets `llm_provider = "stub"` and `weather_provider = "fixture"`. Run the OpenRouter adapter on the host with `python3 agent/run_local.py <claimId>`. See `docs/local-aws-emulator.md` for the real LLM path.
 
-## Start here
+Start the mock OpenWeather server from the repository root:
 
-1. Read `docs/product-brief.md` for scope and assumptions.
-2. Read `docs/decision-model.md` for the decision behavior.
-3. Read `docs/risks-and-open-questions.md` for the decisions Fairweather must make before the pilot.
-4. Run `terraform validate` under `infra/` and read `docs/local-aws-emulator.md` for local simulation.
-5. Read `docs/weather-provider.md` and run `python3 -m unittest discover -s tests -v`.
+```bash
+python3 -m weather.mock_openweather --port 8787
+```
+
+Set `WEATHER_PROVIDER=mock` and `WEATHER_API_BASE_URL=http://127.0.0.1:8787` for a local service run.
+
+Clean up:
+
+```bash
+cd infra
+terraform destroy
+```
+
+## Deploy to AWS
+
+1. Set `emulator_mode = false`.
+2. Set `llm_provider = "bedrock"` and `agent_runtime_arn` to an existing AgentCore Runtime ARN.
+3. Create secrets out of band and pass only their ARNs.
+4. Apply Terraform with a local, uncommitted variable file.
+
+```bash
+cd infra
+terraform init
+terraform apply -var-file=<local-file>.tfvars
+```
+
+Do not commit state, real API keys, or production variable files. Test IAM on a real AWS account. The emulator does not evaluate IAM.
