@@ -48,6 +48,7 @@ These outcomes use the synthetic fixture data in `fixtures/`. The rest of the fi
 | `docs/risks-and-open-questions.md` | Risks and questions for Fairweather. |
 | `docs/local-aws-emulator.md` | Local run guide for AWS Emulator and Terraform. |
 | `docs/weather-provider.md` | OpenWeather History API adapter, response mapping, and mock server. |
+| `docs/cost-estimates.md` | Monthly AWS and OpenWeather cost estimates for 20, 50, 100, and 1,000 claims. |
 | `docs/adr/0001-deterministic-checks-ai-at-edges.md` | Why the rules engine decides and the LLM extracts. |
 | `docs/diagrams/` | Mermaid diagrams for the system landscape, logical flow, and C4 context and containers. Open `docs/diagrams/preview.html`. |
 | `fixtures/` | Synthetic policies, claims, weather observations, OpenWeather response sample, expected decisions. |
