@@ -2,7 +2,7 @@
 
 React, Vite, and TypeScript demo frontend for the claims checker PoC.
 
-The dashboard uses the synthetic fixtures in `../fixtures/`. A local mock API runs the deterministic decision rules in the browser. No request goes to AWS, email, or a payment provider.
+The dashboard uses the synthetic fixtures in `../fixtures/`. It sends requests through the Vite `/api` proxy to the local AWS Emulator API Gateway. The emulator runs Step Functions, the Lambda tasks, DynamoDB, and S3. No request goes to AWS, email, or a payment provider.
 
 ## Commands
 
@@ -20,6 +20,8 @@ pnpm lint
 
 ## What to demo
 
+Start the emulator and apply Terraform as in `../docs/local-aws-emulator.md` before you start the dashboard.
+
 1. Open **Submit claim** and select a fixture claim, or press **Process all 10 sample claims**.
 2. Press **Send POST /claims** and read the decision outcome, primary reason, and fixture comparison.
 3. Expand the request log to show the mock API request and response.
@@ -30,9 +32,9 @@ pnpm lint
 
 | Path | Purpose |
 | --- | --- |
-| `src/engine.ts` | Deterministic rules, stub fact extraction, policy matching, weather check, trigger comparison, and draft email template. |
-| `src/mockApi.ts` | In-memory mock API, request log, and fixture imports. |
+| `src/api.ts` | Fetch client for the emulator API Gateway, polling, state store, request log, and fixture imports. |
+| `src/engine.ts` | Reference copy of the deterministic rules ported to `service/engine.py`. |
 | `src/types.ts` | Domain and API types from `docs/data-model.md`. |
 | `src/components/` | Submit, claims, analyst queue, and JSON views. |
 
-State stays in memory. A page reload clears all claims, decisions, and reviews.
+Dashboard state stays in browser memory. A page reload clears the page, not the emulator data. Restart the dev server after a change to `vite.config.ts`.

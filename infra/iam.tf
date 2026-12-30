@@ -101,6 +101,11 @@ data "aws_iam_policy_document" "email_parse" {
   }
 
   statement {
+    actions   = ["s3:PutObject"]
+    resources = ["${aws_s3_bucket.documents.arn}/sources/*"]
+  }
+
+  statement {
     actions = [
       "dynamodb:PutItem",
       "dynamodb:GetItem",
@@ -139,6 +144,11 @@ data "aws_iam_policy_document" "agent" {
   statement {
     actions   = ["s3:GetObject"]
     resources = ["${aws_s3_bucket.documents.arn}/*"]
+  }
+
+  statement {
+    actions   = ["dynamodb:GetItem", "dynamodb:Scan"]
+    resources = [aws_dynamodb_table.policies.arn]
   }
 
   dynamic "statement" {
@@ -195,15 +205,17 @@ data "aws_iam_policy_document" "workflow" {
   }
 
   statement {
-    actions   = ["dynamodb:GetItem", "dynamodb:Query"]
+    actions   = ["dynamodb:GetItem", "dynamodb:Query", "dynamodb:Scan"]
     resources = [aws_dynamodb_table.policies.arn]
   }
 
   statement {
     actions = [
+      "dynamodb:PutItem",
       "dynamodb:GetItem",
       "dynamodb:UpdateItem",
       "dynamodb:Query",
+      "dynamodb:Scan",
     ]
     resources = [aws_dynamodb_table.claims.arn]
   }
@@ -213,6 +225,7 @@ data "aws_iam_policy_document" "workflow" {
       "dynamodb:PutItem",
       "dynamodb:GetItem",
       "dynamodb:Query",
+      "dynamodb:Scan",
     ]
     resources = [aws_dynamodb_table.decisions.arn]
   }

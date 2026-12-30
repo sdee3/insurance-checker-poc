@@ -39,7 +39,7 @@ def main():
     secret_arn = os.environ.get("LLM_API_KEY_SECRET_ARN", "")
     if not secret_arn:
         raise SystemExit("Set LLM_API_KEY_SECRET_ARN to the emulator secret ARN.")
-    handler._secret_value = _secret_from_emulator
+    handler._impl._secret_value = _secret_from_emulator
 
     os.environ.setdefault("LLM_PROVIDER", "openrouter")
     os.environ.setdefault("LLM_BASE_URL", "https://openrouter.ai/api/v1")

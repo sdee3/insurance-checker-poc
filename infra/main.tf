@@ -82,14 +82,8 @@ locals {
   }
 }
 
-data "archive_file" "lambda" {
+data "archive_file" "service" {
   type        = "zip"
-  source_file = "${path.module}/placeholder/handler.py"
-  output_path = "${path.module}/.build/handler.zip"
-}
-
-data "archive_file" "agent" {
-  type        = "zip"
-  source_file = "${path.module}/../agent/handler.py"
-  output_path = "${path.module}/.build/agent.zip"
+  source_dir  = "${path.module}/../service"
+  output_path = "${path.module}/.build/service.zip"
 }

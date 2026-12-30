@@ -17,13 +17,14 @@ Terraform for the Fairweather claims checker PoC. It defines the AWS resources d
 | `api.tf` | API Gateway HTTP API, routes, integration, Lambda permission. |
 | `stepfunctions.tf` | Step Functions state machine with the eligibility and trigger branches. |
 | `outputs.tf` | Resource names and URLs. |
-| `placeholder/handler.py` | Placeholder Lambda handler for the API, email parse, and workflow tasks. |
+| `fixtures.tf` | Loads policy records and fixture files into DynamoDB and S3. |
+| `../service/` | Lambda package for the API, email parse, agent, and workflow task handlers. |
 | `emulator/Dockerfile` | Builds the local AWS Emulator container for macOS and Windows. |
 | `terraform.tfvars.emulator.example` | Local emulator values. |
 
 ## Status
 
-The agent Lambda deploys `../agent/handler.py`. The other Lambda functions deploy the placeholder handler. The IAM roles, data stores, queues, API routes, email ingress, and Step Functions definition are in place.
+All Lambda functions deploy the `../service/` package. The API Gateway routes, Step Functions tasks, email ingress, data stores, and fixtures are wired for local emulator runs. `../agent/handler.py` is a local shim for unit tests and `agent/run_local.py`.
 
 ## Local emulator
 

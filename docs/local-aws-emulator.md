@@ -123,6 +123,20 @@ Terraform `-var-file` values override `TF_VAR_` variables. Pass `-var` flags or 
 
 Run real-LLM tests with synthetic claim text only. The fixture set is synthetic and safe to use.
 
+## 4a. Wire the frontend dashboard
+
+Terraform loads the policy records into the policies table and uploads `fixtures/*.json` to the documents bucket under `fixtures/`.
+
+Start the dashboard. Vite reads `api_endpoint` from `infra/terraform.tfstate` and proxies `/api` to `https://127.0.0.1:9297` with the API host header:
+
+```bash
+cd frontend
+pnpm install
+pnpm dev
+```
+
+Restart the dev server after a change to `vite.config.ts`. Set `EMULATOR_API_HOST` only when the state file is not available.
+
 ## 4b. Use the mock OpenWeather API
 
 Set `WEATHER_PROVIDER=mock` and `WEATHER_API_BASE_URL=http://127.0.0.1:8787` for a local service run. Start the mock server from the repository root:
@@ -143,16 +157,13 @@ aws sqs list-queues
 aws stepfunctions list-state-machines
 ```
 
-Load the synthetic weather fixture for the weather task:
+Terraform already loads the policies table and the `fixtures/*.json` objects in the documents bucket.
 
-```bash
-BUCKET=$(terraform output -raw documents_bucket)
-aws s3 cp ../fixtures/weather.json "s3://$BUCKET/fixtures/weather.json"
-```
+The emulator control endpoint rejects unsigned requests. The HTTP API data plane accepts requests on `https://127.0.0.1:9297` when the `Host` header matches the API hostname from `api_endpoint`. The Vite proxy does this for the dashboard.
 
-The emulator rejects unsigned requests. Every API Gateway call needs SigV4 signing, including the `POST /claims` intake route. Use the service's test client or AWS SDK during implementation. Read `api_endpoint` from `terraform output` as the base URL.
+Test the email path locally with SNS or SQS. Put a raw email in `raw-emails/`, then publish an SES-style notification to the `email_intake` topic or send it to the `email_intake` queue. The queue event source mapping invokes `email-parse`. The emulator does not receive real SES email, so the SES receipt rule itself is not part of local tests.
 
-Policies must be loaded into the policies table before policy checks run. Load them with a small script after the service code exists. For now, `terraform apply` creates the empty tables.
+The emulator container was created with a 2 GB memory limit in earlier runs. Recreate it without `--memory` when many Lambda tasks run together.
 
 ## 6. Run tests
 

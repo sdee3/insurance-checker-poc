@@ -5,7 +5,7 @@ import {
   SAMPLE_CLAIMS,
   postClaim,
   useAppState,
-} from '../mockApi'
+} from '../api'
 import { JsonBlock } from './JsonBlock'
 
 type FormState = {
@@ -53,36 +53,50 @@ export function SubmitTab() {
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const [lastClaim, setLastClaim] = useState<Claim | null>(null)
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
   const setField = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((current) => ({ ...current, [key]: value }))
   }
 
-  const submit = () => {
+  const submit = async () => {
     if (!form.senderEmail.trim() || !form.body.trim()) {
       setError('Sender email and claim body are required.')
       return
     }
     setError('')
-    const claim = postClaim({
-      claimId: form.claimId || undefined,
-      messageId: form.messageId || undefined,
-      receivedAt: form.receivedAt || undefined,
-      channel: form.channel,
-      sender: { name: form.senderName || form.senderEmail, email: form.senderEmail.trim() },
-      subject: form.subject || undefined,
-      body: form.body.trim(),
-    })
-    setLastClaim(claim)
+    setBusy(true)
+    try {
+      const claim = await postClaim({
+        claimId: form.claimId || undefined,
+        messageId: form.messageId || undefined,
+        receivedAt: form.receivedAt || undefined,
+        channel: form.channel,
+        sender: { name: form.senderName || form.senderEmail, email: form.senderEmail.trim() },
+        subject: form.subject || undefined,
+        body: form.body.trim(),
+      })
+      setLastClaim(claim)
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : String(submitError))
+    } finally {
+      setBusy(false)
+    }
   }
 
-  const loadAllSamples = () => {
+  const loadAllSamples = async () => {
     setError('')
-    let last: Claim | null = null
-    for (const sample of SAMPLE_CLAIMS) {
-      last = postClaim(sample)
+    setBusy(true)
+    try {
+      // Send 001-007 first so the duplicate check for 008 sees claim 007.
+      const first = await Promise.all(SAMPLE_CLAIMS.slice(0, 7).map((sample) => postClaim(sample)))
+      const rest = await Promise.all(SAMPLE_CLAIMS.slice(7).map((sample) => postClaim(sample)))
+      setLastClaim(rest[rest.length - 1] ?? first[first.length - 1] ?? null)
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : String(loadError))
+    } finally {
+      setBusy(false)
     }
-    setLastClaim(last)
   }
 
   const lastDecision = lastClaim
@@ -97,14 +111,14 @@ export function SubmitTab() {
     <div className="tab-grid">
       <section className="card">
         <div className="card-header">
-          <h2>Send a mock claim request</h2>
-          <button type="button" className="secondary" onClick={loadAllSamples}>
-            Process all 10 sample claims
+          <h2>Send a claim request</h2>
+          <button type="button" className="secondary" onClick={loadAllSamples} disabled={busy}>
+            {busy ? 'Processing…' : 'Process all 10 sample claims'}
           </button>
         </div>
         <p className="hint">
-          Calls the mock <code>POST /claims</code> intake route. The local engine runs the
-          deterministic decision model against the synthetic fixtures.
+          Calls <code>POST /claims</code> on the local AWS Emulator API Gateway. Step Functions runs
+          the agent, policy, weather, trigger, and decision Tasks against the emulator resources.
         </p>
 
         <label className="field">
@@ -187,7 +201,7 @@ export function SubmitTab() {
         {error && <p className="error">{error}</p>}
 
         <div className="actions">
-          <button type="button" onClick={submit}>
+          <button type="button" onClick={submit} disabled={busy}>
             Send POST /claims
           </button>
           <button
@@ -232,8 +246,8 @@ export function SubmitTab() {
       </section>
 
       <section className="card">
-        <h2>Mock API request log</h2>
-        <p className="hint">Most recent 25 simulated API calls.</p>
+        <h2>API request log</h2>
+        <p className="hint">Most recent 25 API Gateway calls.</p>
         {appState.requests.length === 0 && (
           <p className="hint">No requests yet. Send a claim to start.</p>
         )}
