@@ -3,27 +3,25 @@ flowchart TB
         direction LR
         claimant["<b>Claimant</b><br/>Event organiser or policyholder"]
         broker["<b>Broker</b><br/>Submits claims for clients"]
-        analyst["<b>Claims analyst</b><br/>Reviews referrals and overrides"]
-        lead["<b>Claims lead / compliance</b><br/>Monitors quality and audit trail"]
+        analyst["<b>Claims analyst</b><br/>Reviews drafts and overrides"]
     end
 
-    email["<b>Email service (Amazon SES)</b><br/>Receives claim email and sends replies"]
+    email["<b>Email service (Amazon SES)</b><br/>Receives inbound claim email. Sends no reply in the PoC."]
 
-    checker["<b>Fairweather Claims Checker (PoC)</b><br/>Checks claims against policy terms and weather.<br/>Drafts the outcome and explanation. The analyst confirms or overrides. Keeps an audit record."]
+    checker["<b>Fairweather Claims Checker (PoC)</b><br/>Checks claims against policy terms and weather.<br/>Drafts the outcome and explanation. The analyst confirms or overrides.<br/>Keeps an audit record. Does not send email or pay out."]
 
     subgraph external["External systems"]
         direction LR
-        weather["<b>Weather data provider</b><br/>Hourly historical observations"]
-        llm["<b>LLM provider</b><br/>Bedrock on AWS, OpenRouter for PoC"]
-        policies["<b>Fairweather policy administration</b><br/>Exports policy records"]
+        weather["<b>Weather data provider</b><br/>OpenWeather History API"]
+        llm["<b>LLM provider</b><br/>Bedrock on AWS, OpenRouter local/PoC"]
+        policies["<b>Policy records</b><br/>Synthetic fixtures loaded by Terraform"]
     end
 
-    claimant -->|"web form claim"| checker
+    claimant -->|"dashboard web form claim"| checker
     claimant -->|"claim email"| email
     broker -->|"broker email"| email
-    email <-->|"normalized claim and reply"| checker
-    analyst <-->|"referral, draft, and decision"| checker
-    lead -->|"quality and audit review"| checker
+    email -->|"inbound claim email"| checker
+    analyst <-->|"draft review, approve, and override"| checker
     checker <-->|"observations request and data"| weather
     checker <-->|"claim text and structured facts"| llm
     policies -->|"policy records"| checker
@@ -31,7 +29,7 @@ flowchart TB
     classDef person fill:#12355b,stroke:#0b2440,color:#fff
     classDef system fill:#1668c9,stroke:#0f4f9e,color:#fff,font-size:15px
     classDef external fill:#6b7280,stroke:#4b5563,color:#fff
-    class claimant,broker,analyst,lead person
+    class claimant,broker,analyst person
     class checker system
     class email,weather,llm,policies external
     style people fill:#eef3f9,stroke:#c7d2e0,color:#12355b
