@@ -85,6 +85,8 @@ The example sets `llm_provider = "stub"`. That is the right setting for determin
 
 The emulator cannot serve a Bedrock model. A local run can call OpenRouter through the same adapter. The key comes from the user's dedicated OpenRouter account.
 
+The emulator runs Lambda code in a sandbox with no outbound network. An agent Lambda inside the emulator cannot reach OpenRouter. Keep `llm_provider = "stub"` for emulator Lambda calls. Run the OpenRouter adapter from the host with `agent/run_local.py` under the same emulator shell variables. The Lambda and the host runner share `agent/handler.py`.
+
 Create the secret in the emulator. Do not put the key in a Terraform variable or a committed file:
 
 ```bash
@@ -97,15 +99,27 @@ aws secretsmanager create-secret \
 unset OPENROUTER_API_KEY
 ```
 
-Pass the returned ARN and model ID to Terraform:
+Set the secret ARN and model ID, then run the host adapter:
+
+```bash
+export LLM_API_KEY_SECRET_ARN=<secret-arn-from-previous-step>
+export LLM_PROVIDER=openrouter
+export LLM_BASE_URL=https://openrouter.ai/api/v1
+export LLM_MODEL_ID=moonshotai/kimi-k3.2-flash
+python3 ../agent/run_local.py CLM-2026-001
+```
+
+Pass the same values to Terraform when you want them in the agent Lambda environment:
 
 ```bash
 export TF_VAR_llm_provider=openrouter
 export TF_VAR_llm_base_url=https://openrouter.ai/api/v1
-export TF_VAR_llm_model_id=<openrouter-model-id>
+export TF_VAR_llm_model_id=moonshotai/kimi-k3.2-flash
 export TF_VAR_llm_api_key_secret_arn=<secret-arn-from-previous-step>
 terraform apply -var-file=terraform.tfvars.emulator.example
 ```
+
+Terraform `-var-file` values override `TF_VAR_` variables. Pass `-var` flags or edit a local uncommitted variable file when the example file sets a different value. These values only set the Lambda environment in the emulator. The emulator Lambda still has no outbound network.
 
 Run real-LLM tests with synthetic claim text only. The fixture set is synthetic and safe to use.
 
