@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Claim, Decision, Outcome } from '../types'
-import { currentDecision, currentDraft, postReview, useAppState } from '../mockApi'
+import { currentDecision, currentDraft, postReview, useAppState } from '../api'
 
 const OUTCOMES: Outcome[] = [
   'pay',
@@ -21,14 +21,18 @@ function QueueItem({ claim, decision }: { claim: Claim; decision: Decision }) {
   const [note, setNote] = useState('')
   const [overrideOutcome, setOverrideOutcome] = useState<Outcome>(decision.outcome)
 
-  const approve = () => {
-    postReview(claim.claimId, { action: 'approve', note, draftBody })
+  const approve = async () => {
+    await postReview(claim.claimId, { action: 'approve', note, draftBody })
     setNote('')
   }
 
-  const override = () => {
+  const override = async () => {
     if (!note.trim()) return
-    postReview(claim.claimId, { action: 'override', note: note.trim(), outcome: overrideOutcome })
+    await postReview(claim.claimId, {
+      action: 'override',
+      note: note.trim(),
+      outcome: overrideOutcome,
+    })
     setNote('')
   }
 

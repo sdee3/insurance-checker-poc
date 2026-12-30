@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Claim, Decision } from '../types'
-import { currentDecision, currentDraft, useAppState } from '../mockApi'
+import { currentDecision, currentDraft, useAppState } from '../api'
 
 const FACT_LABELS: Record<string, string> = {
   claimedAmount: 'Claimed amount (EUR)',

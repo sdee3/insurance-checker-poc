@@ -19,9 +19,9 @@ resource "aws_lambda_function" "api" {
   function_name    = "${local.name}-api"
   role             = aws_iam_role.api.arn
   runtime          = var.lambda_runtime
-  handler          = "handler.handler"
-  filename         = data.archive_file.lambda.output_path
-  source_code_hash = data.archive_file.lambda.output_base64sha256
+  handler          = "handler.api_handler"
+  filename         = data.archive_file.service.output_path
+  source_code_hash = data.archive_file.service.output_base64sha256
   timeout          = 29
   memory_size      = 512
 
@@ -40,9 +40,9 @@ resource "aws_lambda_function" "email_parse" {
   function_name    = "${local.name}-email-parse"
   role             = aws_iam_role.email_parse.arn
   runtime          = var.lambda_runtime
-  handler          = "handler.handler"
-  filename         = data.archive_file.lambda.output_path
-  source_code_hash = data.archive_file.lambda.output_base64sha256
+  handler          = "handler.email_parse_handler"
+  filename         = data.archive_file.service.output_path
+  source_code_hash = data.archive_file.service.output_base64sha256
   timeout          = 30
   memory_size      = 256
 
@@ -68,9 +68,9 @@ resource "aws_lambda_function" "agent" {
   function_name    = "${local.name}-agent"
   role             = aws_iam_role.agent.arn
   runtime          = var.lambda_runtime
-  handler          = "handler.handler"
-  filename         = data.archive_file.agent.output_path
-  source_code_hash = data.archive_file.agent.output_base64sha256
+  handler          = "handler.agent_handler"
+  filename         = data.archive_file.service.output_path
+  source_code_hash = data.archive_file.service.output_base64sha256
   timeout          = 90
   memory_size      = 512
 
@@ -96,9 +96,9 @@ resource "aws_lambda_function" "task" {
   function_name    = "${local.name}-${each.key}"
   role             = aws_iam_role.workflow.arn
   runtime          = var.lambda_runtime
-  handler          = "handler.handler"
-  filename         = data.archive_file.lambda.output_path
-  source_code_hash = data.archive_file.lambda.output_base64sha256
+  handler          = "handler.${replace(each.key, "-", "_")}_handler"
+  filename         = data.archive_file.service.output_path
+  source_code_hash = data.archive_file.service.output_base64sha256
   timeout          = each.value.timeout
   memory_size      = each.value.memory_size
 

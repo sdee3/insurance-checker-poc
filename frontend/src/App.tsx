@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAppState } from './mockApi'
+import { useAppState } from './api'
 import { SubmitTab } from './components/SubmitTab'
 import { ClaimsTab } from './components/ClaimsTab'
 import { QueueTab } from './components/QueueTab'
@@ -91,7 +91,7 @@ export default function App() {
       </main>
 
       <footer className="app-footer">
-        Mock API runs in the browser. Fixtures and rule thresholds are synthetic. No email or
+        Connected to the local AWS Emulator. Fixtures and rule thresholds are synthetic. No email or
         payment leaves the app.
       </footer>
     </div>

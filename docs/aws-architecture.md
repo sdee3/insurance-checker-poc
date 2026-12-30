@@ -24,7 +24,7 @@ The PoC runs on AWS. `infra/` holds the Terraform for this design. Local develop
 | Secrets Manager | Optional, by ARN | API keys for OpenRouter and the weather API. |
 | Bedrock AgentCore Runtime | Existing runtime, by ARN | Agent runtime on AWS. Terraform takes `agent_runtime_arn`. The runtime container and its role are built separately. |
 
-The Terraform currently deploys a placeholder handler for each Lambda. The service code replaces it in the next implementation step.
+The Terraform deploys the handlers in `service/` as one Lambda package. `service/handler.py` holds the entry points, `service/engine.py` holds the deterministic rules, and `service/agent.py` holds the LLM adapters. Terraform also loads the policy records and fixture files into the tables and bucket.
 
 ## Resource names
 
