@@ -1,26 +1,26 @@
 flowchart TB
     subgraph people["Users"]
         direction LR
-        claimant["<b>Claimant</b><br/>Web form or email"]
+        claimant["<b>Claimant</b><br/>Dashboard form<br/>or email"]
         broker["<b>Broker</b><br/>Email"]
-        analyst["<b>Claims analyst</b><br/>Reviews and overrides"]
+        analyst["<b>Claims analyst</b><br/>Reviews and overrides<br/>in dashboard"]
     end
 
-    checker["<b>Fairweather Claims Checker (PoC)</b><br/>Checks claims against policy terms and weather.<br/>Drafts the outcome and reason. Keeps an audit record."]
+    checker["<b>Fairweather Claims<br/>Checker (PoC)</b><br/>Checks claims against<br/>policy terms and weather.<br/>Drafts the outcome<br/>and reason.<br/>The analyst confirms<br/>or overrides.<br/>Keeps an audit record.<br/>Does not send email<br/>or pay out."]
 
     subgraph external["External systems"]
         direction LR
-        email["<b>Email service (Amazon SES)</b>"]
-        weather["<b>Weather data provider</b>"]
-        llm["<b>LLM provider</b><br/>Bedrock / OpenRouter"]
-        policies["<b>Policy administration</b>"]
+        email["<b>Email service<br/>(Amazon SES)</b><br/>Inbound claim email"]
+        weather["<b>Weather data<br/>provider</b><br/>OpenWeather<br/>History API"]
+        llm["<b>LLM provider</b><br/>Bedrock on AWS,<br/>OpenRouter local/PoC"]
+        policies["<b>Policy records</b><br/>Synthetic fixtures<br/>loaded by Terraform"]
     end
 
-    claimant -->|"web form claim"| checker
+    claimant -->|"dashboard web form claim"| checker
     claimant -->|"claim email"| email
     broker -->|"broker email"| email
-    email <-->|"normalized claim and reply"| checker
-    checker <-->|"referral, draft, and override"| analyst
+    email -->|"inbound claim email"| checker
+    checker <-->|"referral and override"| analyst
     checker <-->|"hourly observations"| weather
     checker <-->|"claim facts and wording"| llm
     policies -->|"policy records"| checker
