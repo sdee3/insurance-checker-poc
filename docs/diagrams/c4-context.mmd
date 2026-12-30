@@ -1,29 +1,29 @@
 flowchart TB
     subgraph people["People"]
         direction LR
-        claimant["<b>Claimant</b><br/>Event organiser or policyholder"]
-        broker["<b>Broker</b><br/>Submits claims for clients"]
-        analyst["<b>Claims analyst</b><br/>Reviews drafts and overrides"]
+        claimant["<b>Claimant</b><br/>Event organiser<br/>or policyholder"]
+        broker["<b>Broker</b><br/>Submits claims<br/>for clients"]
+        analyst["<b>Claims analyst</b><br/>Reviews drafts<br/>and overrides"]
     end
 
-    email["<b>Email service (Amazon SES)</b><br/>Receives inbound claim email. Sends no reply in the PoC."]
+    email["<b>Email service<br/>(Amazon SES)</b><br/>Receives inbound<br/>claim email. Sends<br/>no reply in the PoC."]
 
-    checker["<b>Fairweather Claims Checker (PoC)</b><br/>Checks claims against policy terms and weather.<br/>Drafts the outcome and explanation. The analyst confirms or overrides.<br/>Keeps an audit record. Does not send email or pay out."]
+    checker["<b>Fairweather Claims<br/>Checker (PoC)</b><br/>Checks claims against<br/>policy terms and weather.<br/>Drafts the outcome<br/>and explanation.<br/>The analyst confirms<br/>or overrides.<br/>Keeps an audit record.<br/>Does not send email<br/>or pay out."]
 
     subgraph external["External systems"]
         direction LR
-        weather["<b>Weather data provider</b><br/>OpenWeather History API"]
-        llm["<b>LLM provider</b><br/>Bedrock on AWS, OpenRouter local/PoC"]
-        policies["<b>Policy records</b><br/>Synthetic fixtures loaded by Terraform"]
+        weather["<b>Weather data<br/>provider</b><br/>OpenWeather<br/>History API"]
+        llm["<b>LLM provider</b><br/>Bedrock on AWS,<br/>OpenRouter local/PoC"]
+        policies["<b>Policy records</b><br/>Synthetic fixtures<br/>loaded by Terraform"]
     end
 
     claimant -->|"dashboard web form claim"| checker
     claimant -->|"claim email"| email
     broker -->|"broker email"| email
     email -->|"inbound claim email"| checker
-    analyst <-->|"draft review, approve, and override"| checker
-    checker <-->|"observations request and data"| weather
-    checker <-->|"claim text and structured facts"| llm
+    analyst <-->|"review, approve, override"| checker
+    checker <-->|"observations and data"| weather
+    checker <-->|"claim text and facts"| llm
     policies -->|"policy records"| checker
 
     classDef person fill:#12355b,stroke:#0b2440,color:#fff

@@ -1,13 +1,13 @@
 flowchart TB
-    A["Claim arrives by dashboard form, broker email, or email.<br/>Intake stores the source, creates the claim, and starts Step Functions."]
-    B["Agent extracts claim facts with the LLM adapter<br/>Bedrock on AWS, OpenRouter for local/PoC, stub for tests"]
-    C{"Policy eligibility checks pass?"}
-    D["Early outcome: reject, request information, duplicate,<br/>or refer to analyst"]
-    E{"Weather data complete<br/>and within limits?"}
-    F["Refer to analyst: incomplete weather data or provider error"]
-    G["Compare the observed metric with the policy threshold in code.<br/>Pay or reject with a reason code."]
-    H["Record the append-only decision, evidence, and draft email"]
-    I["Analyst reviews in the dashboard, approves the draft, or overrides.<br/>The PoC stores the approved draft and sends no email."]
+    A["Claim arrives by dashboard<br/>form, broker email,<br/>or email.<br/>Intake stores the source,<br/>creates the claim, and<br/>starts Step Functions."]
+    B["Agent extracts claim facts<br/>with the LLM adapter<br/>Bedrock on AWS,<br/>OpenRouter for local/PoC,<br/>stub for tests"]
+    C{"Policy eligibility<br/>checks pass?"}
+    D["Early outcome: reject,<br/>request information,<br/>duplicate, or refer<br/>to analyst"]
+    E{"Weather data<br/>complete and<br/>within limits?"}
+    F["Refer to analyst:<br/>incomplete weather data<br/>or provider error"]
+    G["Compare the observed<br/>metric with the policy<br/>threshold in code.<br/>Pay or reject with<br/>a reason code."]
+    H["Record the append-only<br/>decision, evidence,<br/>and draft email"]
+    I["Analyst reviews in the<br/>dashboard, approves<br/>the draft, or overrides.<br/>The PoC stores the<br/>approved draft and<br/>sends no email."]
 
     A --> B --> C
     C -->|"No"| D --> H

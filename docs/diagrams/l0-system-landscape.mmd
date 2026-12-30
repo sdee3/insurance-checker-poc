@@ -1,26 +1,26 @@
 flowchart TB
     subgraph people["Users"]
         direction LR
-        claimant["<b>Claimant</b><br/>Dashboard form or email"]
+        claimant["<b>Claimant</b><br/>Dashboard form<br/>or email"]
         broker["<b>Broker</b><br/>Email"]
-        analyst["<b>Claims analyst</b><br/>Reviews and overrides in dashboard"]
+        analyst["<b>Claims analyst</b><br/>Reviews and overrides<br/>in dashboard"]
     end
 
-    checker["<b>Fairweather Claims Checker (PoC)</b><br/>Checks claims against policy terms and weather.<br/>Drafts the outcome and reason. The analyst confirms or overrides.<br/>Keeps an audit record. Does not send email or pay out."]
+    checker["<b>Fairweather Claims<br/>Checker (PoC)</b><br/>Checks claims against<br/>policy terms and weather.<br/>Drafts the outcome<br/>and reason.<br/>The analyst confirms<br/>or overrides.<br/>Keeps an audit record.<br/>Does not send email<br/>or pay out."]
 
     subgraph external["External systems"]
         direction LR
-        email["<b>Email service (Amazon SES)</b><br/>Inbound claim email"]
-        weather["<b>Weather data provider</b><br/>OpenWeather History API"]
-        llm["<b>LLM provider</b><br/>Bedrock on AWS, OpenRouter local/PoC"]
-        policies["<b>Policy records</b><br/>Synthetic fixtures loaded by Terraform"]
+        email["<b>Email service<br/>(Amazon SES)</b><br/>Inbound claim email"]
+        weather["<b>Weather data<br/>provider</b><br/>OpenWeather<br/>History API"]
+        llm["<b>LLM provider</b><br/>Bedrock on AWS,<br/>OpenRouter local/PoC"]
+        policies["<b>Policy records</b><br/>Synthetic fixtures<br/>loaded by Terraform"]
     end
 
     claimant -->|"dashboard web form claim"| checker
     claimant -->|"claim email"| email
     broker -->|"broker email"| email
     email -->|"inbound claim email"| checker
-    checker <-->|"referral, draft, and override"| analyst
+    checker <-->|"referral and override"| analyst
     checker <-->|"hourly observations"| weather
     checker <-->|"claim facts and wording"| llm
     policies -->|"policy records"| checker
