@@ -87,3 +87,9 @@ data "archive_file" "lambda" {
   source_file = "${path.module}/placeholder/handler.py"
   output_path = "${path.module}/.build/handler.zip"
 }
+
+data "archive_file" "agent" {
+  type        = "zip"
+  source_file = "${path.module}/../agent/handler.py"
+  output_path = "${path.module}/.build/agent.zip"
+}

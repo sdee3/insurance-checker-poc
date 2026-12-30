@@ -69,8 +69,8 @@ resource "aws_lambda_function" "agent" {
   role             = aws_iam_role.agent.arn
   runtime          = var.lambda_runtime
   handler          = "handler.handler"
-  filename         = data.archive_file.lambda.output_path
-  source_code_hash = data.archive_file.lambda.output_base64sha256
+  filename         = data.archive_file.agent.output_path
+  source_code_hash = data.archive_file.agent.output_base64sha256
   timeout          = 90
   memory_size      = 512
 
