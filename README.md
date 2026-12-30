@@ -53,13 +53,15 @@ These outcomes use the synthetic fixture data in `fixtures/`. The rest of the fi
 | `docs/diagrams/` | Mermaid diagrams for the system landscape, logical flow, and C4 context and containers. Open `docs/diagrams/preview.html`. |
 | `fixtures/` | Synthetic policies, claims, weather observations, OpenWeather response sample, expected decisions. |
 | `weather/` | OpenWeather History API client and local mock server. |
-| `tests/` | Stdlib unit tests for the weather adapter and mock. |
+| `tests/` | Stdlib unit tests for the rules engine, weather adapter, and mock. |
 | `infra/` | Terraform for the AWS PoC, with a local emulator endpoint override. |
-| `frontend/` | React, Vite, and TypeScript demo dashboard with a mock API and rules engine. |
+| `frontend/` | React, Vite, and TypeScript demo dashboard connected to the local AWS Emulator. |
 
 ## Frontend dashboard
 
 The dashboard in `frontend/` sends requests to the local AWS Emulator API Gateway. Vite proxies `/api` to the emulator with the API host header. Step Functions runs the agent, policy, weather, trigger, and decision Tasks against the emulator resources.
+
+With the example Terraform file, `llm_provider = "stub"`. The `InvokeAgent` Task calls `stub_extract` and does not call a model. The emulator Lambda has no outbound network. For a real model call on the host, run `agent/run_local.py` with `LLM_PROVIDER=openrouter`. On AWS, set `agent_runtime_arn` to use the Bedrock AgentCore runtime, or set `llm_provider = "bedrock"`.
 
 Start the emulator first and apply Terraform as in `docs/local-aws-emulator.md`. Terraform loads the policy records and fixtures into the emulator.
 
@@ -85,11 +87,3 @@ Open the local URL that Vite prints. Use **Process all 10 sample claims** to run
 3. Read `docs/risks-and-open-questions.md` for the decisions Fairweather must make before the pilot.
 4. Run `terraform validate` under `infra/` and read `docs/local-aws-emulator.md` for local simulation.
 5. Read `docs/weather-provider.md` and run `python3 -m unittest discover -s tests -v`.
-
-## Next steps
-
-1. Confirm the open questions, mainly the weather source, payout model, and analyst referral limits.
-2. Run the fixture-backed service against the local AWS Emulator.
-3. Add the real LLM adapter and run the fixture regression cases with the stub adapter.
-4. Run shadow mode on the 2026 season claims with full analyst review.
-5. Review the evaluation gate before any straight-through decision.
