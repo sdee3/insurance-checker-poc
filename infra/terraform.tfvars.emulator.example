@@ -1,0 +1,15 @@
+aws_region        = "us-east-1"
+emulator_mode     = true
+emulator_endpoint = "https://127.0.0.1:9297"
+
+# Deterministic tests use the stub. For a real local LLM call set openrouter,
+# create the API key secret in the emulator, and pass its ARN below.
+llm_provider = "stub"
+
+# Example OpenRouter settings:
+# llm_provider              = "openrouter"
+# llm_base_url              = "https://openrouter.ai/api/v1"
+# llm_model_id              = "<openrouter-model-id>"
+# llm_api_key_secret_arn    = "<secret-arn>"
+
+weather_provider = "fixture"

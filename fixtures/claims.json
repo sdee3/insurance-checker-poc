@@ -1,0 +1,95 @@
+{
+  "_note": "Synthetic raw claim submissions for the PoC. Names, emails, and text are synthetic.",
+  "claims": [
+    {
+      "claimId": "CLM-2026-001",
+      "channel": "web_form",
+      "messageId": "web-2026-06-15-001",
+      "receivedAt": "2026-06-15T10:24:00+02:00",
+      "sender": {"name": "Elena Rossi", "email": "elena.rossi@example.org"},
+      "subject": "Wedding claim",
+      "body": "Our garden wedding at a villa near Lake Como on 14 June 2026 was ruined by a storm in the afternoon. We are claiming €18,000."
+    },
+    {
+      "claimId": "CLM-2026-002",
+      "channel": "broker_email",
+      "messageId": "<20260615-broker-festival-lumiere@atelier-assurances.example>",
+      "receivedAt": "2026-06-15T16:05:00+02:00",
+      "sender": {"name": "Claire Dubois", "email": "claire.dubois@atelier-assurances.example"},
+      "subject": "Claim for Festival Lumière, day 2",
+      "body": "Please register a wind claim for our client Festival Lumière. The two-day music festival outside Lyon ran on 13 and 14 June 2026. Day 2 was hit by strong gusts. The claim is for the second day only, for €45,000 of wind cover. I do not have the policy number to hand."
+    },
+    {
+      "claimId": "CLM-2026-003",
+      "channel": "email",
+      "messageId": "<20260622-finance-beach-offsite@solstice.example>",
+      "receivedAt": "2026-06-22T09:40:00+02:00",
+      "sender": {"name": "Solstice Finance Team", "email": "finance@solstice.example"},
+      "subject": "Claim for corporate beach offsite",
+      "body": "Our finance team needs to submit a claim of €120,000 for our corporate beach offsite near Valencia."
+    },
+    {
+      "claimId": "CLM-2026-004",
+      "channel": "web_form",
+      "messageId": "web-2026-07-05-004",
+      "receivedAt": "2026-07-05T11:15:00+02:00",
+      "sender": {"name": "Markus Weber", "email": "markus.weber@alpenblick.example"},
+      "subject": "Corporate offsite claim",
+      "body": "Our corporate offsite in Munich on 4 July 2026 was hit by strong wind gusts. We are claiming €25,000."
+    },
+    {
+      "claimId": "CLM-2026-005",
+      "channel": "web_form",
+      "messageId": "web-2026-06-22-005",
+      "receivedAt": "2026-06-22T14:30:00+01:00",
+      "sender": {"name": "Fiona MacLeod", "email": "fiona.macleod@highland-sports.example"},
+      "subject": "Sports day claim",
+      "body": "Our sports day in Edinburgh on 21 June 2026 was rained on all day. We are claiming €9,000 under the rain cover."
+    },
+    {
+      "claimId": "CLM-2026-006",
+      "channel": "email",
+      "messageId": "<20260629-porto-wedding@quinta-flores.example>",
+      "receivedAt": "2026-06-29T08:20:00+01:00",
+      "sender": {"name": "João Pereira", "email": "joao.pereira@quinta-flores.example"},
+      "subject": "Wedding claim",
+      "body": "Our wedding at Quinta das Flores in Porto on 28 June 2026 was hit by heavy rain. We are claiming €22,000."
+    },
+    {
+      "claimId": "CLM-2026-007",
+      "channel": "web_form",
+      "messageId": "web-2026-07-12-007",
+      "receivedAt": "2026-07-12T09:10:00+02:00",
+      "sender": {"name": "Sanne de Vries", "email": "sanne@grachtenfestival.example"},
+      "subject": "Rain claim",
+      "body": "The Grachtenfestival in Amsterdam on 11 July 2026 was hit by heavy rain. We are claiming €30,000 under the rain cover."
+    },
+    {
+      "claimId": "CLM-2026-008",
+      "channel": "email",
+      "messageId": "<20260714-grachtenfestival-resend@grachtenfestival.example>",
+      "receivedAt": "2026-07-14T08:55:00+02:00",
+      "sender": {"name": "Sanne de Vries", "email": "sanne@grachtenfestival.example"},
+      "subject": "Rain claim",
+      "body": "The Grachtenfestival in Amsterdam on 11 July 2026 was hit by heavy rain. I am sending the claim again for €30,000."
+    },
+    {
+      "claimId": "CLM-2026-009",
+      "channel": "broker_email",
+      "messageId": "<20260720-barcelona-storm@meditrisk.example>",
+      "receivedAt": "2026-07-20T12:00:00+02:00",
+      "sender": {"name": "Medit Risk Claims", "email": "claims@meditrisk.example"},
+      "subject": "Storm claim, Barcelona festival",
+      "body": "A festival in Barcelona on 18 July 2026 was hit by storms. We are claiming €35,000 for the event. We do not have the policy number."
+    },
+    {
+      "claimId": "CLM-2026-010",
+      "channel": "web_form",
+      "messageId": "web-2026-08-16-010",
+      "receivedAt": "2026-08-16T09:30:00+02:00",
+      "sender": {"name": "Rheinland Events", "email": "events@rheinland-logistics.example"},
+      "subject": "Offsite rain claim",
+      "body": "Our corporate offsite in Cologne on 15 August 2026 was ruined by rain. Please tell us what to do next."
+    }
+  ]
+}

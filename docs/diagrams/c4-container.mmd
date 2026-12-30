@@ -1,0 +1,84 @@
+flowchart TB
+    subgraph channels["Channels"]
+        direction LR
+        claimant["<b>Claimant</b><br/>Web form or email"]
+        broker["<b>Broker</b><br/>Email"]
+    end
+
+    subgraph ingress["Ingress"]
+        direction LR
+        apigw["<b>API Gateway HTTP API</b><br/>Intake and analyst routes"]
+        ses_in["<b>Email service (Amazon SES)</b><br/>Inbound claim email"]
+        queues["<b>Email intake queue (Amazon SQS)</b><br/>SES notifications, DLQ"]
+    end
+
+    intake_lambda["<b>Intake Lambdas</b><br/>Validate, deduplicate, parse email, store source, create claim"]
+    workflow["<b>Claims workflow (AWS Step Functions)</b><br/>Orchestrates eligibility, extraction, weather check, decision"]
+
+    subgraph services["Assessment services"]
+        direction LR
+        eligibility["<b>Policy eligibility Lambda</b><br/>Policy, date, notice deadline, peril"]
+        agent["<b>Claims agent (AgentCore Runtime)</b><br/>Extract facts, map coverage and trigger"]
+        llmadapter["<b>LLM adapter</b><br/>Bedrock and OpenRouter providers"]
+        weather_lambda["<b>Weather Lambda</b><br/>Fetch, cache, check completeness"]
+        decision["<b>Decision Lambda</b><br/>Compare threshold, rules, audit, draft"]
+    end
+
+    subgraph externals["External services"]
+        direction LR
+        llm["<b>LLM provider</b><br/>Bedrock on AWS, OpenRouter for PoC"]
+        weather["<b>Weather data provider</b><br/>Historical hourly observations"]
+    end
+
+    subgraph stores["Data stores"]
+        direction LR
+        dynamo[("<b>DynamoDB tables</b><br/>Policies, Claims, Decisions")]
+        s3[("<b>Documents bucket (Amazon S3)</b><br/>Raw email, source, evidence,<br/>weather cache, drafts")]
+    end
+
+    subgraph review_group["Review and reply"]
+        direction LR
+        review["<b>Analyst review</b><br/>API Gateway route and Lambda"]
+        analyst["<b>Claims analyst</b><br/>Confirms or overrides"]
+        ses_out["<b>Email service (Amazon SES)</b><br/>Sends approved reply to claimant"]
+    end
+
+    claimant -->|"web form claim"| apigw
+    claimant -->|"claim email"| ses_in
+    broker -->|"broker email"| ses_in
+    ses_in -->|"stores raw email in S3 and publishes to SNS"| queues
+    apigw -->|"invokes"| intake_lambda
+    queues -->|"triggers"| intake_lambda
+    intake_lambda -->|"stores source"| s3
+    intake_lambda -->|"creates claim"| dynamo
+    intake_lambda -->|"starts"| workflow
+    workflow -->|"1. extraction"| agent
+    workflow -->|"2. eligibility"| eligibility
+    workflow -->|"3. weather"| weather_lambda
+    workflow -->|"4. decision"| decision
+    eligibility -->|"reads policy"| dynamo
+    agent <-->|"prompt and JSON"| llmadapter
+    llmadapter <-->|"HTTPS"| llm
+    weather_lambda <-->|"hourly observations"| weather
+    weather_lambda -->|"caches response"| s3
+    decision -->|"reads policy, writes decision and claim"| dynamo
+    decision -->|"stores evidence and draft"| s3
+    decision -->|"queues referral or draft"| review
+    analyst <-->|"review page"| review
+    review -->|"appends override"| dynamo
+    review -->|"sends approved reply"| ses_out
+
+    classDef person fill:#12355b,stroke:#0b2440,color:#fff
+    classDef container fill:#2f7ed8,stroke:#1b5fae,color:#fff
+    classDef external fill:#6b7280,stroke:#4b5563,color:#fff
+    classDef store fill:#0e7490,stroke:#0a5a70,color:#fff
+    class claimant,broker,analyst person
+    class apigw,queues,intake_lambda,workflow,eligibility,agent,llmadapter,weather_lambda,decision,review container
+    class ses_in,ses_out,llm,weather external
+    class dynamo,s3 store
+    style channels fill:#eef3f9,stroke:#c7d2e0,color:#12355b
+    style ingress fill:#eef3f9,stroke:#c7d2e0,color:#12355b
+    style services fill:#eef3f9,stroke:#c7d2e0,color:#12355b
+    style externals fill:#f1f3f5,stroke:#d5dbe2,color:#1b2430
+    style stores fill:#e6f4f6,stroke:#b8dde3,color:#0e4f5c
+    style review_group fill:#eef3f9,stroke:#c7d2e0,color:#12355b

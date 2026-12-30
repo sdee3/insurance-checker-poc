@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fairweather Claims Checker - Architecture diagrams</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; padding: 32px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f6f7f9; color: #1b2430; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .sub { color: #5a6675; margin: 0 0 28px; }
+  section { background: #fff; border: 1px solid #dde3ea; border-radius: 12px; padding: 22px 24px; margin: 0 0 28px; box-shadow: 0 1px 3px rgba(20, 30, 45, 0.06); }
+  h2 { font-size: 19px; margin: 0 0 4px; }
+  .desc { color: #5a6675; margin: 0 0 18px; font-size: 14px; }
+  .diagram { overflow-x: auto; text-align: center; }
+  .diagram svg { max-width: 100%; height: auto; }
+  .error { color: #b42318; font-family: ui-monospace, monospace; white-space: pre-wrap; text-align: left; }
+</style>
+</head>
+<body>
+<h1>Fairweather Claims Checker</h1>
+<p class="sub">PoC architecture diagrams. Generated from docs/diagrams/*.mmd.</p>
+<section>
+  <h2>1. L0 - System landscape</h2>
+  <p class="desc">Fairweather Claims Checker in its business and data context.</p>
+  <div class="diagram"><pre class="mermaid">flowchart LR
+    claimant[&quot;Claimant&quot;]
+    broker[&quot;Broker&quot;]
+    analyst[&quot;Fairweather analyst&quot;]
+    lead[&quot;Claims lead / compliance&quot;]
+
+    subgraph system[&quot;Fairweather Claims Checker (PoC)&quot;]
+        checker[&quot;Checks claims against policy terms and weather. Drafts the outcome and explanation. The analyst confirms or overrides. Keeps an audit record.&quot;]
+    end
+
+    email[&quot;Email service (Amazon SES)&quot;]
+    weather[&quot;Weather data provider&quot;]
+    llm[&quot;LLM provider (Bedrock / OpenRouter)&quot;]
+    policies[&quot;Fairweather policy administration&quot;]
+
+    claimant --&gt;|&quot;web form claim&quot;| checker
+    claimant --&gt;|&quot;claim email&quot;| email
+    broker --&gt;|&quot;broker email&quot;| email
+    email --&gt;|&quot;normalized claim&quot;| checker
+    checker --&gt;|&quot;draft decision and reply&quot;| email
+    email --&gt;|&quot;reply&quot;| claimant
+    checker --&gt;|&quot;referral and draft decision&quot;| analyst
+    analyst --&gt;|&quot;confirm or override&quot;| checker
+    lead --&gt;|&quot;quality and audit review&quot;| checker
+    checker --&gt;|&quot;request observations&quot;| weather
+    weather --&gt;|&quot;hourly observations&quot;| checker
+    checker --&gt;|&quot;claim text for extraction&quot;| llm
+    llm --&gt;|&quot;structured facts and quoting&quot;| checker
+    policies --&gt;|&quot;policy records&quot;| checker</pre></div>
+</section>
+<section>
+  <h2>2. L1 - Logical flow</h2>
+  <p class="desc">The six assessment steps, the early policy rejection branch, and the weather trigger check.</p>
+  <div class="diagram"><pre class="mermaid">flowchart TB
+    subgraph intake[&quot;1. Intake&quot;]
+        A[&quot;Web form or broker submission via API Gateway. Claimant email via SES receipt rule.&quot;] --&gt; B[&quot;Raw email stored in S3. SES notification goes to SNS then SQS.&quot;]
+        B --&gt; C[&quot;Email parse Lambda or API Lambda writes Claim and source document&quot;]
+        C --&gt; D[&quot;Idempotency on SES Message-ID or API Idempotency-Key plus policy number&quot;]
+    end
+
+    subgraph extraction[&quot;2. Agent extraction in Step Functions&quot;]
+        D --&gt; E[&quot;Agent task extracts claim facts and maps Coverage and Trigger records&quot;]
+        E --&gt; F[&quot;LLM adapter: Bedrock on AWS, OpenRouter for PoC and local, stub for tests&quot;]
+        F --&gt; G[&quot;Check schema, evidence quotes, confidence threshold&quot;]
+    end
+
+    subgraph eligibility[&quot;3. Policy eligibility in code. Step Functions branch&quot;]
+        G --&gt; H[&quot;Load policy. Check policy match, sender, notice deadline, amount, peril, event date, window.&quot;]
+        H --&gt; I{&quot;All policy checks pass?&quot;}
+        I --&gt;|&quot;No&quot;| R1[&quot;Early branch: reject, request information, or refer to analyst&quot;]
+        I --&gt;|&quot;Yes&quot;| J
+    end
+
+    subgraph weather[&quot;4. Weather evidence&quot;]
+        J[&quot;Weather Lambda fetches hourly historical observations for station and window&quot;] --&gt; K[&quot;Cache raw response in S3. Store provider, station, request time.&quot;]
+        K --&gt; L[&quot;Check station distance, units, every hourly slot&quot;]
+        L --&gt; M{&quot;Data complete and within limits?&quot;}
+        M --&gt;|&quot;No&quot;| R2[&quot;Refer to analyst with weather_data_incomplete or processing_error&quot;]
+        M --&gt;|&quot;Yes&quot;| N
+    end
+
+    subgraph decision[&quot;5. Trigger comparison and decision. Step Functions branch&quot;]
+        N[&quot;Compare observed metric with policy Threshold in code&quot;] --&gt; O{&quot;Trigger met?&quot;}
+        O --&gt;|&quot;Yes&quot;| P[&quot;Pay branch&quot;]
+        O --&gt;|&quot;No&quot;| Q[&quot;Reject branch with trigger_not_met&quot;]
+        P --&gt; R[&quot;Write append-only decision: policy version, weather response, prompt version, model ID&quot;]
+        Q --&gt; R
+        R1 --&gt; R
+        R2 --&gt; R
+        R --&gt; S[&quot;Render draft decision email from fixed template and store in S3&quot;]
+    end
+
+    subgraph review[&quot;6. Human review&quot;]
+        S --&gt; T[&quot;Analyst queue, not the claimant&quot;]
+        T --&gt; U{&quot;Analyst confirms or overrides?&quot;}
+        U --&gt;|&quot;Confirm&quot;| V[&quot;Send approved reply with SES outbound&quot;]
+        U --&gt;|&quot;Override&quot;| W[&quot;Append superseding decision, then send approved reply&quot;]
+    end</pre></div>
+</section>
+<section>
+  <h2>3. C4 - System context</h2>
+  <p class="desc">People, the claims checker, and external systems.</p>
+  <div class="diagram"><pre class="mermaid">flowchart TB
+    subgraph people[&quot;People&quot;]
+        direction LR
+        claimant[&quot;&lt;b&gt;Claimant&lt;/b&gt;&lt;br/&gt;Event organiser or policyholder&quot;]
+        broker[&quot;&lt;b&gt;Broker&lt;/b&gt;&lt;br/&gt;Submits claims for clients&quot;]
+        analyst[&quot;&lt;b&gt;Claims analyst&lt;/b&gt;&lt;br/&gt;Reviews referrals and overrides&quot;]
+        lead[&quot;&lt;b&gt;Claims lead / compliance&lt;/b&gt;&lt;br/&gt;Monitors quality and audit trail&quot;]
+    end
+
+    email[&quot;&lt;b&gt;Email service (Amazon SES)&lt;/b&gt;&lt;br/&gt;Receives claim email and sends replies&quot;]
+
+    checker[&quot;&lt;b&gt;Fairweather Claims Checker (PoC)&lt;/b&gt;&lt;br/&gt;Checks claims against policy terms and weather.&lt;br/&gt;Drafts the outcome and explanation. The analyst confirms or overrides. Keeps an audit record.&quot;]
+
+    subgraph external[&quot;External systems&quot;]
+        direction LR
+        weather[&quot;&lt;b&gt;Weather data provider&lt;/b&gt;&lt;br/&gt;Hourly historical observations&quot;]
+        llm[&quot;&lt;b&gt;LLM provider&lt;/b&gt;&lt;br/&gt;Bedrock on AWS, OpenRouter for PoC&quot;]
+        policies[&quot;&lt;b&gt;Fairweather policy administration&lt;/b&gt;&lt;br/&gt;Exports policy records&quot;]
+    end
+
+    claimant --&gt;|&quot;web form claim&quot;| checker
+    claimant --&gt;|&quot;claim email&quot;| email
+    broker --&gt;|&quot;broker email&quot;| email
+    email &lt;--&gt;|&quot;normalized claim and reply&quot;| checker
+    analyst &lt;--&gt;|&quot;referral, draft, and decision&quot;| checker
+    lead --&gt;|&quot;quality and audit review&quot;| checker
+    checker &lt;--&gt;|&quot;observations request and data&quot;| weather
+    checker &lt;--&gt;|&quot;claim text and structured facts&quot;| llm
+    policies --&gt;|&quot;policy records&quot;| checker
+
+    classDef person fill:#12355b,stroke:#0b2440,color:#fff
+    classDef system fill:#1668c9,stroke:#0f4f9e,color:#fff,font-size:15px
+    classDef external fill:#6b7280,stroke:#4b5563,color:#fff
+    class claimant,broker,analyst,lead person
+    class checker system
+    class email,weather,llm,policies external
+    style people fill:#eef3f9,stroke:#c7d2e0,color:#12355b
+    style external fill:#f1f3f5,stroke:#d5dbe2,color:#1b2430</pre></div>
+</section>
+<section>
+  <h2>4. C4 - Container</h2>
+  <p class="desc">AWS containers and stores for the accepted PoC flow.</p>
+  <div class="diagram"><pre class="mermaid">flowchart TB
+    subgraph channels[&quot;Channels&quot;]
+        direction LR
+        claimant[&quot;&lt;b&gt;Claimant&lt;/b&gt;&lt;br/&gt;Web form or email&quot;]
+        broker[&quot;&lt;b&gt;Broker&lt;/b&gt;&lt;br/&gt;Email&quot;]
+    end
+
+    subgraph ingress[&quot;Ingress&quot;]
+        direction LR
+        apigw[&quot;&lt;b&gt;API Gateway HTTP API&lt;/b&gt;&lt;br/&gt;Intake and analyst routes&quot;]
+        ses_in[&quot;&lt;b&gt;Email service (Amazon SES)&lt;/b&gt;&lt;br/&gt;Inbound claim email&quot;]
+        queues[&quot;&lt;b&gt;Email intake queue (Amazon SQS)&lt;/b&gt;&lt;br/&gt;SES notifications, DLQ&quot;]
+    end
+
+    intake_lambda[&quot;&lt;b&gt;Intake Lambdas&lt;/b&gt;&lt;br/&gt;Validate, deduplicate, parse email, store source, create claim&quot;]
+    workflow[&quot;&lt;b&gt;Claims workflow (AWS Step Functions)&lt;/b&gt;&lt;br/&gt;Orchestrates eligibility, extraction, weather check, decision&quot;]
+
+    subgraph services[&quot;Assessment services&quot;]
+        direction LR
+        eligibility[&quot;&lt;b&gt;Policy eligibility Lambda&lt;/b&gt;&lt;br/&gt;Policy, date, notice deadline, peril&quot;]
+        agent[&quot;&lt;b&gt;Claims agent (AgentCore Runtime)&lt;/b&gt;&lt;br/&gt;Extract facts, map coverage and trigger&quot;]
+        llmadapter[&quot;&lt;b&gt;LLM adapter&lt;/b&gt;&lt;br/&gt;Bedrock and OpenRouter providers&quot;]
+        weather_lambda[&quot;&lt;b&gt;Weather Lambda&lt;/b&gt;&lt;br/&gt;Fetch, cache, check completeness&quot;]
+        decision[&quot;&lt;b&gt;Decision Lambda&lt;/b&gt;&lt;br/&gt;Compare threshold, rules, audit, draft&quot;]
+    end
+
+    subgraph externals[&quot;External services&quot;]
+        direction LR
+        llm[&quot;&lt;b&gt;LLM provider&lt;/b&gt;&lt;br/&gt;Bedrock on AWS, OpenRouter for PoC&quot;]
+        weather[&quot;&lt;b&gt;Weather data provider&lt;/b&gt;&lt;br/&gt;Historical hourly observations&quot;]
+    end
+
+    subgraph stores[&quot;Data stores&quot;]
+        direction LR
+        dynamo[(&quot;&lt;b&gt;DynamoDB tables&lt;/b&gt;&lt;br/&gt;Policies, Claims, Decisions&quot;)]
+        s3[(&quot;&lt;b&gt;Documents bucket (Amazon S3)&lt;/b&gt;&lt;br/&gt;Raw email, source, evidence,&lt;br/&gt;weather cache, drafts&quot;)]
+    end
+
+    subgraph review_group[&quot;Review and reply&quot;]
+        direction LR
+        review[&quot;&lt;b&gt;Analyst review&lt;/b&gt;&lt;br/&gt;API Gateway route and Lambda&quot;]
+        analyst[&quot;&lt;b&gt;Claims analyst&lt;/b&gt;&lt;br/&gt;Confirms or overrides&quot;]
+        ses_out[&quot;&lt;b&gt;Email service (Amazon SES)&lt;/b&gt;&lt;br/&gt;Sends approved reply to claimant&quot;]
+    end
+
+    claimant --&gt;|&quot;web form claim&quot;| apigw
+    claimant --&gt;|&quot;claim email&quot;| ses_in
+    broker --&gt;|&quot;broker email&quot;| ses_in
+    ses_in --&gt;|&quot;stores raw email in S3 and publishes to SNS&quot;| queues
+    apigw --&gt;|&quot;invokes&quot;| intake_lambda
+    queues --&gt;|&quot;triggers&quot;| intake_lambda
+    intake_lambda --&gt;|&quot;stores source&quot;| s3
+    intake_lambda --&gt;|&quot;creates claim&quot;| dynamo
+    intake_lambda --&gt;|&quot;starts&quot;| workflow
+    workflow --&gt;|&quot;1. extraction&quot;| agent
+    workflow --&gt;|&quot;2. eligibility&quot;| eligibility
+    workflow --&gt;|&quot;3. weather&quot;| weather_lambda
+    workflow --&gt;|&quot;4. decision&quot;| decision
+    eligibility --&gt;|&quot;reads policy&quot;| dynamo
+    agent &lt;--&gt;|&quot;prompt and JSON&quot;| llmadapter
+    llmadapter &lt;--&gt;|&quot;HTTPS&quot;| llm
+    weather_lambda &lt;--&gt;|&quot;hourly observations&quot;| weather
+    weather_lambda --&gt;|&quot;caches response&quot;| s3
+    decision --&gt;|&quot;reads policy, writes decision and claim&quot;| dynamo
+    decision --&gt;|&quot;stores evidence and draft&quot;| s3
+    decision --&gt;|&quot;queues referral or draft&quot;| review
+    analyst &lt;--&gt;|&quot;review page&quot;| review
+    review --&gt;|&quot;appends override&quot;| dynamo
+    review --&gt;|&quot;sends approved reply&quot;| ses_out
+
+    classDef person fill:#12355b,stroke:#0b2440,color:#fff
+    classDef container fill:#2f7ed8,stroke:#1b5fae,color:#fff
+    classDef external fill:#6b7280,stroke:#4b5563,color:#fff
+    classDef store fill:#0e7490,stroke:#0a5a70,color:#fff
+    class claimant,broker,analyst person
+    class apigw,queues,intake_lambda,workflow,eligibility,agent,llmadapter,weather_lambda,decision,review container
+    class ses_in,ses_out,llm,weather external
+    class dynamo,s3 store
+    style channels fill:#eef3f9,stroke:#c7d2e0,color:#12355b
+    style ingress fill:#eef3f9,stroke:#c7d2e0,color:#12355b
+    style services fill:#eef3f9,stroke:#c7d2e0,color:#12355b
+    style externals fill:#f1f3f5,stroke:#d5dbe2,color:#1b2430
+    style stores fill:#e6f4f6,stroke:#b8dde3,color:#0e4f5c
+    style review_group fill:#eef3f9,stroke:#c7d2e0,color:#12355b</pre></div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: false, theme: "default", securityLevel: "loose", flowchart: { useMaxWidth: true, htmlLabels: true } });
+  mermaid.run({ querySelector: ".mermaid" }).catch(function (err) {
+    document.querySelectorAll(".mermaid").forEach(function (el) {
+      if (!el.querySelector("svg")) { el.classList.add("error"); el.textContent = "Render error: " + err; }
+    });
+    console.error(err);
+  });
+</script>
+</body>
+</html>

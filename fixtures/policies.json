@@ -1,0 +1,447 @@
+{
+  "_note": "Synthetic PoC fixtures. Not real policies, people, or venues.",
+  "policies": [
+    {
+      "policyId": "FW-2026-001",
+      "policyVersion": "2026-06-01",
+      "status": "active",
+      "policyholder": {
+        "name": "Elena Rossi",
+        "authorizedContacts": ["elena.rossi@example.org"]
+      },
+      "broker": null,
+      "venue": {
+        "name": "Villa Sereno, Lake Como",
+        "address": "Via del Lago 12, 22012 Cernobbio, Italy",
+        "latitude": 45.985,
+        "longitude": 9.258,
+        "aliases": ["villa near Lake Como", "Lake Como villa", "garden wedding Lake Como"]
+      },
+      "event": {
+        "name": "Rossi garden wedding",
+        "startDate": "2026-06-14",
+        "endDate": "2026-06-14",
+        "timezone": "Europe/Rome"
+      },
+      "policyPeriod": {"startDate": "2026-06-01", "endDate": "2026-06-30"},
+      "noticeDeadlineDays": 60,
+      "currency": "EUR",
+      "limit": 18000,
+      "coverages": [
+        {
+          "coverageId": "FW-2026-001-RAIN",
+          "peril": "rain",
+          "metric": "rainfall_mm",
+          "aggregation": "sum",
+          "comparator": ">",
+          "threshold": 15,
+          "unit": "mm",
+          "payoutAmount": 18000,
+          "windows": [
+            {"start": "2026-06-14T14:00:00", "end": "2026-06-14T23:00:00"}
+          ],
+          "weather": {"stationId": "IT-COMO-01", "maxDistanceKm": 30}
+        }
+      ]
+    },
+    {
+      "policyId": "FW-2026-002",
+      "policyVersion": "2026-06-01",
+      "status": "active",
+      "policyholder": {
+        "name": "Festival Lumière SAS",
+        "emailDomain": "festival-lumiere.example",
+        "authorizedContacts": ["production@festival-lumiere.example"]
+      },
+      "broker": {
+        "name": "Atelier Assurances",
+        "emailDomain": "atelier-assurances.example",
+        "authorizedContacts": ["claire.dubois@atelier-assurances.example"]
+      },
+      "venue": {
+        "name": "Parc des Lumières, Lyon",
+        "address": "Route de la Musique 4, 69000 Lyon, France",
+        "latitude": 45.78,
+        "longitude": 4.86,
+        "aliases": ["music festival outside Lyon", "Lyon festival"]
+      },
+      "event": {
+        "name": "Festival Lumière 2026",
+        "startDate": "2026-06-13",
+        "endDate": "2026-06-14",
+        "timezone": "Europe/Paris"
+      },
+      "policyPeriod": {"startDate": "2026-06-01", "endDate": "2026-06-30"},
+      "noticeDeadlineDays": 60,
+      "currency": "EUR",
+      "limit": 45000,
+      "coverages": [
+        {
+          "coverageId": "FW-2026-002-WIND",
+          "peril": "wind_gust",
+          "metric": "max_wind_gust_kmh",
+          "aggregation": "max",
+          "comparator": ">",
+          "threshold": 60,
+          "unit": "km/h",
+          "payoutAmount": 45000,
+          "windows": [
+            {"start": "2026-06-13T10:00:00", "end": "2026-06-13T23:00:00"},
+            {"start": "2026-06-14T10:00:00", "end": "2026-06-14T23:00:00"}
+          ],
+          "weather": {"stationId": "FR-LYON-01", "maxDistanceKm": 30}
+        }
+      ]
+    },
+    {
+      "policyId": "FW-2026-003",
+      "policyVersion": "2026-06-01",
+      "status": "active",
+      "policyholder": {
+        "name": "Solstice Retail SL",
+        "emailDomain": "solstice.example",
+        "authorizedContacts": ["events@solstice.example"]
+      },
+      "broker": null,
+      "venue": {
+        "name": "Playa de la Malvarrosa, Valencia",
+        "address": "Paseo Marítimo 8, 46011 Valencia, Spain",
+        "latitude": 39.47,
+        "longitude": -0.32,
+        "aliases": ["corporate beach offsite near Valencia", "Valencia beach offsite", "beach offsite Valencia"]
+      },
+      "event": {
+        "name": "Solstice team offsite",
+        "startDate": "2026-06-20",
+        "endDate": "2026-06-20",
+        "timezone": "Europe/Madrid"
+      },
+      "policyPeriod": {"startDate": "2026-06-01", "endDate": "2026-06-30"},
+      "noticeDeadlineDays": 60,
+      "currency": "EUR",
+      "limit": 80000,
+      "coverages": [
+        {
+          "coverageId": "FW-2026-003-WIND",
+          "peril": "wind_gust",
+          "metric": "max_wind_gust_kmh",
+          "aggregation": "max",
+          "comparator": ">",
+          "threshold": 60,
+          "unit": "km/h",
+          "payoutAmount": 80000,
+          "windows": [
+            {"start": "2026-06-20T10:00:00", "end": "2026-06-20T18:00:00"}
+          ],
+          "weather": {"stationId": "ES-VALENCIA-01", "maxDistanceKm": 30}
+        }
+      ]
+    },
+    {
+      "policyId": "FW-2026-004",
+      "policyVersion": "2026-06-01",
+      "status": "active",
+      "policyholder": {
+        "name": "Alpenblick GmbH",
+        "emailDomain": "alpenblick.example",
+        "authorizedContacts": ["markus.weber@alpenblick.example"]
+      },
+      "broker": null,
+      "venue": {
+        "name": "Hotel Alpenblick, Munich",
+        "address": "Alpenstrasse 20, 80331 Munich, Germany",
+        "latitude": 48.14,
+        "longitude": 11.58,
+        "aliases": ["corporate offsite Munich", "Munich offsite"]
+      },
+      "event": {
+        "name": "Alpenblick team offsite",
+        "startDate": "2026-07-04",
+        "endDate": "2026-07-04",
+        "timezone": "Europe/Berlin"
+      },
+      "policyPeriod": {"startDate": "2026-06-15", "endDate": "2026-07-31"},
+      "noticeDeadlineDays": 60,
+      "currency": "EUR",
+      "limit": 25000,
+      "coverages": [
+        {
+          "coverageId": "FW-2026-004-RAIN",
+          "peril": "rain",
+          "metric": "rainfall_mm",
+          "aggregation": "sum",
+          "comparator": ">",
+          "threshold": 12,
+          "unit": "mm",
+          "payoutAmount": 25000,
+          "windows": [
+            {"start": "2026-07-04T10:00:00", "end": "2026-07-04T22:00:00"}
+          ],
+          "weather": {"stationId": "DE-MUNICH-01", "maxDistanceKm": 30}
+        }
+      ]
+    },
+    {
+      "policyId": "FW-2026-005",
+      "policyVersion": "2026-06-01",
+      "status": "active",
+      "policyholder": {
+        "name": "Highland Sports Club",
+        "authorizedContacts": ["fiona.macleod@highland-sports.example"]
+      },
+      "broker": null,
+      "venue": {
+        "name": "Meadow Park, Edinburgh",
+        "address": "Park Road 5, Edinburgh EH1 1AA, United Kingdom",
+        "latitude": 55.95,
+        "longitude": -3.19,
+        "aliases": ["sports day Edinburgh", "Edinburgh sports day"]
+      },
+      "event": {
+        "name": "Highland Sports Day",
+        "startDate": "2026-06-21",
+        "endDate": "2026-06-21",
+        "timezone": "Europe/London"
+      },
+      "policyPeriod": {"startDate": "2026-06-01", "endDate": "2026-06-30"},
+      "noticeDeadlineDays": 60,
+      "currency": "EUR",
+      "limit": 9000,
+      "coverages": [
+        {
+          "coverageId": "FW-2026-005-RAIN",
+          "peril": "rain",
+          "metric": "rainfall_mm",
+          "aggregation": "sum",
+          "comparator": ">",
+          "threshold": 15,
+          "unit": "mm",
+          "payoutAmount": 9000,
+          "windows": [
+            {"start": "2026-06-21T10:00:00", "end": "2026-06-21T17:00:00"}
+          ],
+          "weather": {"stationId": "UK-EDINBURGH-01", "maxDistanceKm": 30}
+        }
+      ]
+    },
+    {
+      "policyId": "FW-2026-006",
+      "policyVersion": "2026-06-01",
+      "status": "active",
+      "policyholder": {
+        "name": "Quinta das Flores",
+        "authorizedContacts": ["joao.pereira@quinta-flores.example"]
+      },
+      "broker": null,
+      "venue": {
+        "name": "Quinta das Flores, Porto",
+        "address": "Rua das Flores 30, 4000-100 Porto, Portugal",
+        "latitude": 41.16,
+        "longitude": -8.63,
+        "aliases": ["Quinta das Flores Porto", "wedding Porto"]
+      },
+      "event": {
+        "name": "Pereira wedding",
+        "startDate": "2026-06-28",
+        "endDate": "2026-06-28",
+        "timezone": "Europe/Lisbon"
+      },
+      "policyPeriod": {"startDate": "2026-06-01", "endDate": "2026-06-30"},
+      "noticeDeadlineDays": 60,
+      "currency": "EUR",
+      "limit": 22000,
+      "coverages": [
+        {
+          "coverageId": "FW-2026-006-RAIN",
+          "peril": "rain",
+          "metric": "rainfall_mm",
+          "aggregation": "sum",
+          "comparator": ">",
+          "threshold": 10,
+          "unit": "mm",
+          "payoutAmount": 22000,
+          "windows": [
+            {"start": "2026-06-28T15:00:00", "end": "2026-06-28T22:00:00"}
+          ],
+          "weather": {"stationId": "PT-PORTO-01", "maxDistanceKm": 30}
+        }
+      ]
+    },
+    {
+      "policyId": "FW-2026-007",
+      "policyVersion": "2026-06-01",
+      "status": "active",
+      "policyholder": {
+        "name": "Grachtenfestival BV",
+        "emailDomain": "grachtenfestival.example",
+        "authorizedContacts": ["sanne@grachtenfestival.example"]
+      },
+      "broker": null,
+      "venue": {
+        "name": "Grachtenfestival, Amsterdam",
+        "address": "Prinsengracht 200, 1016 Amsterdam, Netherlands",
+        "latitude": 52.37,
+        "longitude": 4.90,
+        "aliases": ["Grachtenfestival Amsterdam", "Amsterdam festival"]
+      },
+      "event": {
+        "name": "Grachtenfestival 2026",
+        "startDate": "2026-07-11",
+        "endDate": "2026-07-11",
+        "timezone": "Europe/Amsterdam"
+      },
+      "policyPeriod": {"startDate": "2026-06-15", "endDate": "2026-07-31"},
+      "noticeDeadlineDays": 60,
+      "currency": "EUR",
+      "limit": 30000,
+      "coverages": [
+        {
+          "coverageId": "FW-2026-007-RAIN",
+          "peril": "rain",
+          "metric": "rainfall_mm",
+          "aggregation": "sum",
+          "comparator": ">",
+          "threshold": 20,
+          "unit": "mm",
+          "payoutAmount": 30000,
+          "windows": [
+            {"start": "2026-07-11T12:00:00", "end": "2026-07-11T23:00:00"}
+          ],
+          "weather": {"stationId": "NL-AMSTERDAM-01", "maxDistanceKm": 30}
+        }
+      ]
+    },
+    {
+      "policyId": "FW-2026-008",
+      "policyVersion": "2026-06-01",
+      "status": "active",
+      "policyholder": {
+        "name": "Nordwind Events GmbH",
+        "emailDomain": "nordwind-events.example",
+        "authorizedContacts": ["claims@nordwind-events.example"]
+      },
+      "broker": null,
+      "venue": {
+        "name": "Fira de Barcelona, Barcelona",
+        "address": "Avinguda de la Reina Maria Cristina, 08004 Barcelona, Spain",
+        "latitude": 41.37,
+        "longitude": 2.15,
+        "aliases": ["festival Barcelona", "Barcelona festival"]
+      },
+      "event": {
+        "name": "Nordwind summer festival",
+        "startDate": "2026-07-18",
+        "endDate": "2026-07-18",
+        "timezone": "Europe/Madrid"
+      },
+      "policyPeriod": {"startDate": "2026-07-01", "endDate": "2026-07-31"},
+      "noticeDeadlineDays": 60,
+      "currency": "EUR",
+      "limit": 35000,
+      "coverages": [
+        {
+          "coverageId": "FW-2026-008-RAIN",
+          "peril": "rain",
+          "metric": "rainfall_mm",
+          "aggregation": "sum",
+          "comparator": ">",
+          "threshold": 25,
+          "unit": "mm",
+          "payoutAmount": 35000,
+          "windows": [
+            {"start": "2026-07-18T12:00:00", "end": "2026-07-18T23:00:00"}
+          ],
+          "weather": {"stationId": "ES-BARCELONA-01", "maxDistanceKm": 30}
+        }
+      ]
+    },
+    {
+      "policyId": "FW-2026-009",
+      "policyVersion": "2026-06-01",
+      "status": "active",
+      "policyholder": {
+        "name": "Sol y Mar SL",
+        "emailDomain": "solymar.example",
+        "authorizedContacts": ["admin@solymar.example"]
+      },
+      "broker": null,
+      "venue": {
+        "name": "Fira de Barcelona, Barcelona",
+        "address": "Avinguda de la Reina Maria Cristina, 08004 Barcelona, Spain",
+        "latitude": 41.37,
+        "longitude": 2.15,
+        "aliases": ["festival Barcelona", "Barcelona festival"]
+      },
+      "event": {
+        "name": "Fira summer market",
+        "startDate": "2026-07-18",
+        "endDate": "2026-07-18",
+        "timezone": "Europe/Madrid"
+      },
+      "policyPeriod": {"startDate": "2026-07-01", "endDate": "2026-07-31"},
+      "noticeDeadlineDays": 60,
+      "currency": "EUR",
+      "limit": 20000,
+      "coverages": [
+        {
+          "coverageId": "FW-2026-009-WIND",
+          "peril": "wind_gust",
+          "metric": "max_wind_gust_kmh",
+          "aggregation": "max",
+          "comparator": ">",
+          "threshold": 60,
+          "unit": "km/h",
+          "payoutAmount": 20000,
+          "windows": [
+            {"start": "2026-07-18T12:00:00", "end": "2026-07-18T23:00:00"}
+          ],
+          "weather": {"stationId": "ES-BARCELONA-02", "maxDistanceKm": 30}
+        }
+      ]
+    },
+    {
+      "policyId": "FW-2026-010",
+      "policyVersion": "2026-06-01",
+      "status": "active",
+      "policyholder": {
+        "name": "Rheinland Logistics GmbH",
+        "emailDomain": "rheinland-logistics.example",
+        "authorizedContacts": ["events@rheinland-logistics.example"]
+      },
+      "broker": null,
+      "venue": {
+        "name": "Rheinpark, Cologne",
+        "address": "Rheinparkweg 1, 50679 Cologne, Germany",
+        "latitude": 50.94,
+        "longitude": 6.97,
+        "aliases": ["corporate offsite Cologne", "Cologne offsite"]
+      },
+      "event": {
+        "name": "Rheinland team offsite",
+        "startDate": "2026-08-15",
+        "endDate": "2026-08-15",
+        "timezone": "Europe/Berlin"
+      },
+      "policyPeriod": {"startDate": "2026-07-15", "endDate": "2026-08-31"},
+      "noticeDeadlineDays": 60,
+      "currency": "EUR",
+      "limit": 15000,
+      "coverages": [
+        {
+          "coverageId": "FW-2026-010-RAIN",
+          "peril": "rain",
+          "metric": "rainfall_mm",
+          "aggregation": "sum",
+          "comparator": ">",
+          "threshold": 10,
+          "unit": "mm",
+          "payoutAmount": 15000,
+          "windows": [
+            {"start": "2026-08-15T10:00:00", "end": "2026-08-15T18:00:00"}
+          ],
+          "weather": {"stationId": "DE-COLOGNE-01", "maxDistanceKm": 30}
+        }
+      ]
+    }
+  ]
+}

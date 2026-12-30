@@ -1,0 +1,29 @@
+flowchart LR
+    claimant["Claimant"]
+    broker["Broker"]
+    analyst["Fairweather analyst"]
+    lead["Claims lead / compliance"]
+
+    subgraph system["Fairweather Claims Checker (PoC)"]
+        checker["Checks claims against policy terms and weather. Drafts the outcome and explanation. The analyst confirms or overrides. Keeps an audit record."]
+    end
+
+    email["Email service (Amazon SES)"]
+    weather["Weather data provider"]
+    llm["LLM provider (Bedrock / OpenRouter)"]
+    policies["Fairweather policy administration"]
+
+    claimant -->|"web form claim"| checker
+    claimant -->|"claim email"| email
+    broker -->|"broker email"| email
+    email -->|"normalized claim"| checker
+    checker -->|"draft decision and reply"| email
+    email -->|"reply"| claimant
+    checker -->|"referral and draft decision"| analyst
+    analyst -->|"confirm or override"| checker
+    lead -->|"quality and audit review"| checker
+    checker -->|"request observations"| weather
+    weather -->|"hourly observations"| checker
+    checker -->|"claim text for extraction"| llm
+    llm -->|"structured facts and quoting"| checker
+    policies -->|"policy records"| checker

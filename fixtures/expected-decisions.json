@@ -1,0 +1,69 @@
+{
+  "_note": "Expected outcomes for the synthetic fixture claims. Used as regression cases.",
+  "expected": [
+    {
+      "claimId": "CLM-2026-001",
+      "outcome": "pay",
+      "primaryReason": "trigger_met",
+      "policyId": "FW-2026-001",
+      "payoutAmount": 18000
+    },
+    {
+      "claimId": "CLM-2026-002",
+      "outcome": "pay",
+      "primaryReason": "trigger_met",
+      "policyId": "FW-2026-002",
+      "payoutAmount": 45000
+    },
+    {
+      "claimId": "CLM-2026-003",
+      "outcome": "refer_to_analyst",
+      "primaryReason": "amount_exceeds_limit",
+      "policyId": "FW-2026-003"
+    },
+    {
+      "claimId": "CLM-2026-004",
+      "outcome": "reject",
+      "primaryReason": "peril_not_covered",
+      "policyId": "FW-2026-004"
+    },
+    {
+      "claimId": "CLM-2026-005",
+      "outcome": "reject",
+      "primaryReason": "trigger_not_met",
+      "policyId": "FW-2026-005",
+      "observedValue": 15.0
+    },
+    {
+      "claimId": "CLM-2026-006",
+      "outcome": "refer_to_analyst",
+      "primaryReason": "weather_data_incomplete",
+      "policyId": "FW-2026-006"
+    },
+    {
+      "claimId": "CLM-2026-007",
+      "outcome": "pay",
+      "primaryReason": "trigger_met",
+      "policyId": "FW-2026-007",
+      "payoutAmount": 30000
+    },
+    {
+      "claimId": "CLM-2026-008",
+      "outcome": "duplicate",
+      "primaryReason": "duplicate_submission",
+      "duplicateOf": "CLM-2026-007"
+    },
+    {
+      "claimId": "CLM-2026-009",
+      "outcome": "refer_to_analyst",
+      "primaryReason": "ambiguous_policy_match",
+      "candidatePolicyIds": ["FW-2026-008", "FW-2026-009"]
+    },
+    {
+      "claimId": "CLM-2026-010",
+      "outcome": "request_information",
+      "primaryReason": "missing_material_field",
+      "policyId": "FW-2026-010"
+    }
+  ]
+}
