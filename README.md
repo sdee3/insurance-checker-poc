@@ -2,7 +2,7 @@
 
 PoC for an AI-assisted claims checker for Fairweather Insurance. The system reads a weather insurance claim, checks it against the policy and the weather record, and returns one decision with reasons and evidence.
 
-Status: documentation, synthetic fixtures, and an AWS infrastructure skeleton. No application code yet. The Lambda handler is a placeholder.
+Status: documentation, synthetic fixtures, the OpenWeather weather adapter and mock server, and an AWS infrastructure skeleton. The Lambda handler is a placeholder.
 
 All policy, claim, and weather data in `fixtures/` is synthetic. The weather values are not real records.
 
@@ -47,9 +47,12 @@ These outcomes use the synthetic fixture data in `fixtures/`. The rest of the fi
 | `docs/evaluation.md` | Regression cases, metrics, acceptance gates, test levels. |
 | `docs/risks-and-open-questions.md` | Risks and questions for Fairweather. |
 | `docs/local-aws-emulator.md` | Local run guide for AWS Emulator and Terraform. |
+| `docs/weather-provider.md` | OpenWeather History API adapter, response mapping, and mock server. |
 | `docs/adr/0001-deterministic-checks-ai-at-edges.md` | Why the rules engine decides and the LLM extracts. |
 | `docs/diagrams/` | Mermaid diagrams for the system landscape, logical flow, and C4 context and containers. Open `docs/diagrams/preview.html`. |
-| `fixtures/` | Synthetic policies, claims, weather observations, expected decisions. |
+| `fixtures/` | Synthetic policies, claims, weather observations, OpenWeather response sample, expected decisions. |
+| `weather/` | OpenWeather History API client and local mock server. |
+| `tests/` | Stdlib unit tests for the weather adapter and mock. |
 | `infra/` | Terraform for the AWS PoC, with a local emulator endpoint override. |
 
 ## Start here
@@ -58,6 +61,7 @@ These outcomes use the synthetic fixture data in `fixtures/`. The rest of the fi
 2. Read `docs/decision-model.md` for the decision behavior.
 3. Read `docs/risks-and-open-questions.md` for the decisions Fairweather must make before the pilot.
 4. Run `terraform validate` under `infra/` and read `docs/local-aws-emulator.md` for local simulation.
+5. Read `docs/weather-provider.md` and run `python3 -m unittest discover -s tests -v`.
 
 ## Next steps
 

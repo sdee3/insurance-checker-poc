@@ -147,7 +147,7 @@ A policy eligibility failure or missing fact ends the flow early with its outcom
 
 ### Weather task
 
-The weather Lambda calls the trusted weather API for the policy station and the event window. The PoC needs historical observations, not forecasts. The raw response is cached in S3 under `weather-cache/` and linked as decision evidence.
+The weather Lambda calls the trusted weather API for the policy station and the event window. The PoC needs historical observations, not forecasts. The OpenWeather History API adapter and its local mock are in `docs/weather-provider.md`. The raw response is cached in S3 under `weather-cache/` and linked as decision evidence.
 
 The task checks station distance, hourly completeness, units, and source agreement. It computes the aggregate. A provider error or data gap routes the flow to `refer_to_analyst`, never to a rejection or a payout.
 

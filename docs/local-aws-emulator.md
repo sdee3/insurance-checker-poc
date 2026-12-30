@@ -109,6 +109,16 @@ terraform apply -var-file=terraform.tfvars.emulator.example
 
 Run real-LLM tests with synthetic claim text only. The fixture set is synthetic and safe to use.
 
+## 4b. Use the mock OpenWeather API
+
+Set `WEATHER_PROVIDER=mock` and `WEATHER_API_BASE_URL=http://127.0.0.1:8787` for a local service run. Start the mock server from the repository root:
+
+```bash
+python3 -m weather.mock_openweather --port 8787
+```
+
+See `docs/weather-provider.md` for the endpoint, response shape, and tests.
+
 ## 5. Check the resources
 
 ```bash
