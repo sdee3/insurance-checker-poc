@@ -9,7 +9,7 @@ llm_provider = "stub"
 # Example OpenRouter settings:
 # llm_provider              = "openrouter"
 # llm_base_url              = "https://openrouter.ai/api/v1"
-# llm_model_id              = "<openrouter-model-id>"
+# llm_model_id              = "moonshotai/kimi-k3.2-flash"
 # llm_api_key_secret_arn    = "<secret-arn>"
 
 weather_provider = "fixture"
