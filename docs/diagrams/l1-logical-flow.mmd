@@ -1,45 +1,23 @@
 flowchart TB
-    subgraph intake["1. Intake"]
-        A["Web form or broker submission via API Gateway. Claimant email via SES receipt rule."] --> B["Raw email stored in S3. SES notification goes to SNS then SQS."]
-        B --> C["Email parse Lambda or API Lambda writes Claim and source document"]
-        C --> D["Idempotency on SES Message-ID or API Idempotency-Key plus policy number"]
-    end
+    A["Claim arrives by web form, broker email, or email.<br/>Intake stores the source, creates the claim, and starts Step Functions."]
+    B["Agent extracts claim facts with the LLM adapter<br/>Bedrock on AWS, OpenRouter for PoC and local"]
+    C{"Policy eligibility checks pass?"}
+    D["Early outcome: reject, request information, or refer to analyst"]
+    E{"Weather data complete<br/>and within limits?"}
+    F["Refer to analyst: incomplete weather data or provider error"]
+    G["Compare the observed metric with the policy threshold in code.<br/>Pay or reject with a reason code."]
+    H["Record the append-only decision, evidence, and draft email"]
+    I["Analyst reviews, confirms, or overrides the draft.<br/>Send the approved reply with SES."]
 
-    subgraph extraction["2. Agent extraction in Step Functions"]
-        D --> E["Agent task extracts claim facts and maps Coverage and Trigger records"]
-        E --> F["LLM adapter: Bedrock on AWS, OpenRouter for PoC and local, stub for tests"]
-        F --> G["Check schema, evidence quotes, confidence threshold"]
-    end
+    A --> B --> C
+    C -->|"No"| D --> H
+    C -->|"Yes"| E
+    E -->|"No"| F --> H
+    E -->|"Yes"| G --> H --> I
 
-    subgraph eligibility["3. Policy eligibility in code. Step Functions branch"]
-        G --> H["Load policy. Check policy match, sender, notice deadline, amount, peril, event date, window."]
-        H --> I{"All policy checks pass?"}
-        I -->|"No"| R1["Early branch: reject, request information, or refer to analyst"]
-        I -->|"Yes"| J
-    end
-
-    subgraph weather["4. Weather evidence"]
-        J["Weather Lambda fetches hourly historical observations for station and window"] --> K["Cache raw response in S3. Store provider, station, request time."]
-        K --> L["Check station distance, units, every hourly slot"]
-        L --> M{"Data complete and within limits?"}
-        M -->|"No"| R2["Refer to analyst with weather_data_incomplete or processing_error"]
-        M -->|"Yes"| N
-    end
-
-    subgraph decision["5. Trigger comparison and decision. Step Functions branch"]
-        N["Compare observed metric with policy Threshold in code"] --> O{"Trigger met?"}
-        O -->|"Yes"| P["Pay branch"]
-        O -->|"No"| Q["Reject branch with trigger_not_met"]
-        P --> R["Write append-only decision: policy version, weather response, prompt version, model ID"]
-        Q --> R
-        R1 --> R
-        R2 --> R
-        R --> S["Render draft decision email from fixed template and store in S3"]
-    end
-
-    subgraph review["6. Human review"]
-        S --> T["Analyst queue, not the claimant"]
-        T --> U{"Analyst confirms or overrides?"}
-        U -->|"Confirm"| V["Send approved reply with SES outbound"]
-        U -->|"Override"| W["Append superseding decision, then send approved reply"]
-    end
+    classDef step fill:#eef4fc,stroke:#2f7ed8,color:#12355b
+    classDef decision fill:#fff7e6,stroke:#c98a00,color:#5a4200
+    classDef outcome fill:#f1f3f5,stroke:#8a94a3,color:#1b2430
+    class A,B,G,H,I step
+    class C,E decision
+    class D,F outcome

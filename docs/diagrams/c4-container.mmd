@@ -12,16 +12,16 @@ flowchart TB
         queues["<b>Email intake queue (Amazon SQS)</b><br/>SES notifications, DLQ"]
     end
 
-    intake_lambda["<b>Intake Lambdas</b><br/>Validate, deduplicate, parse email, store source, create claim"]
+    intake_lambda["<b>Intake Lambdas (API and email parse)</b><br/>Validate, deduplicate, store source in S3,<br/>create claim in DynamoDB"]
     workflow["<b>Claims workflow (AWS Step Functions)</b><br/>Orchestrates eligibility, extraction, weather check, decision"]
 
     subgraph services["Assessment services"]
         direction LR
-        eligibility["<b>Policy eligibility Lambda</b><br/>Policy, date, notice deadline, peril"]
+        eligibility["<b>Policy eligibility Lambda</b><br/>Reads policy. Checks date, notice deadline, peril."]
         agent["<b>Claims agent (AgentCore Runtime)</b><br/>Extract facts, map coverage and trigger"]
         llmadapter["<b>LLM adapter</b><br/>Bedrock and OpenRouter providers"]
-        weather_lambda["<b>Weather Lambda</b><br/>Fetch, cache, check completeness"]
-        decision["<b>Decision Lambda</b><br/>Compare threshold, rules, audit, draft"]
+        weather_lambda["<b>Weather Lambda</b><br/>Fetches and caches response in S3.<br/>Checks completeness."]
+        decision["<b>Decision Lambda</b><br/>Compares threshold, appends decision,<br/>updates claim, stores evidence and draft"]
     end
 
     subgraph externals["External services"]
@@ -38,7 +38,7 @@ flowchart TB
 
     subgraph review_group["Review and reply"]
         direction LR
-        review["<b>Analyst review</b><br/>API Gateway route and Lambda"]
+        review["<b>Analyst review</b><br/>API Gateway route and Lambda.<br/>Lists referrals, appends override."]
         analyst["<b>Claims analyst</b><br/>Confirms or overrides"]
         ses_out["<b>Email service (Amazon SES)</b><br/>Sends approved reply to claimant"]
     end
@@ -46,26 +46,21 @@ flowchart TB
     claimant -->|"web form claim"| apigw
     claimant -->|"claim email"| ses_in
     broker -->|"broker email"| ses_in
-    ses_in -->|"stores raw email in S3 and publishes to SNS"| queues
+    ses_in -->|"raw email to S3, SNS to queue"| queues
     apigw -->|"invokes"| intake_lambda
     queues -->|"triggers"| intake_lambda
-    intake_lambda -->|"stores source"| s3
-    intake_lambda -->|"creates claim"| dynamo
     intake_lambda -->|"starts"| workflow
     workflow -->|"1. extraction"| agent
     workflow -->|"2. eligibility"| eligibility
     workflow -->|"3. weather"| weather_lambda
     workflow -->|"4. decision"| decision
-    eligibility -->|"reads policy"| dynamo
     agent <-->|"prompt and JSON"| llmadapter
     llmadapter <-->|"HTTPS"| llm
     weather_lambda <-->|"hourly observations"| weather
-    weather_lambda -->|"caches response"| s3
     decision -->|"reads policy, writes decision and claim"| dynamo
     decision -->|"stores evidence and draft"| s3
     decision -->|"queues referral or draft"| review
     analyst <-->|"review page"| review
-    review -->|"appends override"| dynamo
     review -->|"sends approved reply"| ses_out
 
     classDef person fill:#12355b,stroke:#0b2440,color:#fff
